@@ -93,7 +93,7 @@ export default function CallsSmsChapter() {
       id="calls-sms"
       data-chapter="calls-sms"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-4 pb-10 pt-20 sm:px-6 md:pt-24"
+      className="relative z-0 flex min-h-[100svh] flex-col justify-center overflow-hidden px-4 pb-10 pt-20 sm:px-6 md:pt-24"
     >
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_30%_60%,rgba(109,63,199,0.14),transparent_60%)]" />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-5 md:grid-cols-2 md:gap-14">

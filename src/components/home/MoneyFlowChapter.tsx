@@ -141,7 +141,7 @@ export default function MoneyFlowChapter() {
       id="recovery"
       data-chapter="money-flow"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pb-10 pt-20 md:pt-24"
+      className="relative z-0 flex min-h-[100svh] flex-col justify-center overflow-hidden pb-10 pt-20 md:pt-24"
     >
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_70%_70%,rgba(217,184,114,0.07),transparent_55%)]" />
       <div className="px-4 sm:px-6">

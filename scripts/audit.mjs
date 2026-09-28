@@ -39,7 +39,8 @@
 // run ends, including on failure or Ctrl-C.
 import { chromium } from "playwright";
 import { spawn, execSync, execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import os from "node:os";
 import path from "node:path";
 
@@ -741,6 +742,7 @@ async function run() {
 
   const report = [];
   report.push(`# Audit report`, ``, `Generated: ${new Date().toISOString()}`, ``);
+  report.push(...bundleSizeReport());
 
   try {
     await waitForServer(BASE_URL);
@@ -755,6 +757,56 @@ async function run() {
     writeFileSync(OUT_PATH, report.join("\n"));
     console.log(`\nReport written to ${OUT_PATH}`);
   }
+}
+
+// Content-marker search rather than filename matching, so this survives
+// bundler/hash changes: `THREE.REVISION` is a literal string three.js
+// embeds in its own source, so whichever chunk(s) the bundler produced for
+// the lazy 3D layer (Scene3D.tsx's next/dynamic(ssr:false) import) are
+// found by what's IN them, not by a name we'd have to keep in sync.
+function bundleSizeReport() {
+  const dir = ".next/static/chunks";
+  let files;
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith(".js"));
+  } catch {
+    return [`## Bundle size`, ``, `_.next/static/chunks not found — run a full build (drop --skip-build) to include this._`, ``];
+  }
+
+  let sceneRaw = 0;
+  let sceneGzip = 0;
+  let totalRaw = 0;
+  let totalGzip = 0;
+  const sceneFiles = [];
+
+  for (const f of files) {
+    const buf = readFileSync(`${dir}/${f}`);
+    const gz = gzipSync(buf, { level: 9 }).length;
+    totalRaw += buf.length;
+    totalGzip += gz;
+    // Turbopack's minifier renames the `THREE` namespace alias and
+    // restructures the export, so a literal "THREE.REVISION" substring
+    // isn't reliable — but three.js's own version string constant
+    // ("REVISION" -> "186") survives minification as a string literal
+    // regardless of bundler, since it's used as an object key/value pair.
+    if (buf.includes('"REVISION"')) {
+      sceneRaw += buf.length;
+      sceneGzip += gz;
+      sceneFiles.push(f);
+    }
+  }
+
+  const kb = (n) => (n / 1024).toFixed(1);
+  return [
+    `## Bundle size`,
+    ``,
+    `All JS in \`.next/static/chunks\` (Turbopack names chunks by content hash, so chunk-by-chunk tracking isn't stable across builds — these are whole-directory totals): **${kb(totalRaw)} KB raw / ${kb(totalGzip)} KB gzip.**`,
+    ``,
+    sceneFiles.length
+      ? `Chunk(s) containing three.js (found by the \`"REVISION"\` marker string — bundler-agnostic, unlike chunk names): ${sceneFiles.length} file(s), **${kb(sceneRaw)} KB raw / ${kb(sceneGzip)} KB gzip.** This is the persistent 3D layer (src/components/scene3d/) — it's loaded via \`next/dynamic(ssr:false)\` and only fetched by a client whose capability check passes (see src/lib/scene3d/capabilities.ts), so a reduced-motion or no-WebGL visitor downloads none of it.`
+      : `No chunk contains a \`THREE.REVISION\` marker — the 3D layer isn't in this build, or the bundler inlined/renamed past detection.`,
+    ``,
+  ];
 }
 
 run().catch((err) => {

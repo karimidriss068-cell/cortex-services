@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import HeroCanvas from "./HeroCanvas";
 import { BOOKING_URL, HERO_VIDEO_LOOP } from "@/lib/constants";
+import { setChapterProgress } from "@/lib/scene3d/store";
 
 const HEADLINE = "Stop chasing the money you already earned.".split(" ");
 const GOLD_FROM_INDEX = 4;
@@ -81,6 +82,7 @@ export default function Hero() {
       scrub: true,
       onUpdate: (self) => {
         const p = self.progress;
+        setChapterProgress("hero", p);
         gsap.set(headline, { opacity: 1 - p, scale: 1 + p * 0.12 });
 
         const blurStep = Math.round(p * BLUR_STEPS);
@@ -108,7 +110,7 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen items-center overflow-hidden"
+      className="relative z-0 flex min-h-screen items-center overflow-hidden"
     >
       {/* Canvas fallback (drifting money particles) shown until a real
           video exists, and always underneath it for the dissolve glow. */}

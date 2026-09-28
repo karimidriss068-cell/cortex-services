@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
+import Scene3D from "@/components/scene3d/Scene3D";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,6 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* First in DOM so every later, opaquely-backed section paints over
+            it; visible only through sections that don't cover it. */}
+        <Scene3D />
         <SmoothScroll />
         {children}
       </body>

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress } from "@/lib/scene3d/store";
 import ChapterHeading from "./ChapterHeading";
 
 // Chapter 2 — a central orchestrator; as you scroll, each subagent's line
@@ -168,6 +169,8 @@ export default function AgentOrchestra() {
         end: "+=160%",
         pin: true,
         scrub: true,
+        onUpdate: (self) => setChapterProgress("orchestrator", self.progress),
+        onLeaveBack: () => setChapterProgress("orchestrator", 0),
       },
     });
 
@@ -192,7 +195,7 @@ export default function AgentOrchestra() {
       id="how-it-works"
       data-chapter="orchestrator"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-4 pb-10 pt-24 sm:px-6"
+      className="relative z-0 flex min-h-[100svh] flex-col justify-center overflow-hidden px-4 pb-10 pt-24 sm:px-6"
     >
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_55%,rgba(109,63,199,0.18),transparent_65%)]" />
       <ChapterHeading
