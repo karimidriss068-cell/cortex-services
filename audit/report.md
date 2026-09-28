@@ -253,3 +253,9 @@ and consider whether staggering `ScrollTrigger.create` calls (e.g. via
 `ScrollTrigger.batch` or building each stage's trigger lazily as the
 previous one nears its end) spreads that one-time cost instead of paying
 it at the exact moment of first pin engagement.
+
+## 2026-09-28 /industries code review
+
+- `npm run audit` exits 0; new step clicks the `button[aria-pressed="false"]` toggle on /industries and screenshots `industries-<viewport>-medical-{a,b,c}.png` with the same overflow check. No overflow on either tab at 1440px or 390px.
+- `npm run audit:real --pages=/industries` (headless, 60fps idle): desktop cold 0 dropped / max 16.8ms, task 80ms, style 11ms/46, layout 0ms/2. Mobile (4x CPU) cold 1 dropped / max 33.3ms, task 77ms, style 8ms/47, layout 0ms/2. No frames over 50ms.
+- Fixes: inactive toggle blurb contrast (muted/70 was ~4.1:1, now full muted 6.98-7.4:1), focus-visible outline on toggles, `<p>` inside `<button>` replaced with span, aria-controls/role=group on the examples region, Framer wrapped in MotionConfig reducedMotion="user".

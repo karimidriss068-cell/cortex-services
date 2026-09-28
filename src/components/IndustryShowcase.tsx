@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
 import SampleBadge from "./home/SampleBadge";
@@ -127,6 +127,10 @@ export default function IndustryShowcase() {
   const activeTab = TABS.find((tab) => tab.id === active)!;
 
   return (
+    // reducedMotion="user": under prefers-reduced-motion Framer drops the
+    // transform/layout animations (glow slide, card y-offset) and keeps only
+    // opacity, so the toggle swaps without spatial movement.
+    <MotionConfig reducedMotion="user">
     <section id="industries" className="relative overflow-hidden px-4 py-24 sm:px-6">
       <div
         aria-hidden="true"
@@ -158,9 +162,11 @@ export default function IndustryShowcase() {
                 <button
                   key={tab.id}
                   data-tab-card
+                  type="button"
                   onClick={() => setActive(tab.id)}
                   aria-pressed={isActive}
-                  className={`group relative flex flex-col items-stretch justify-start overflow-hidden rounded-2xl border px-6 py-6 text-left transition-colors ${
+                  aria-controls="industry-examples"
+                  className={`group relative flex min-h-11 flex-col items-stretch justify-start overflow-hidden rounded-2xl border px-6 py-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     isActive
                       ? "border-accent/70 bg-surface-elevated shadow-[0_0_0_1px_rgba(155,108,240,0.15),0_0_28px_-10px_rgba(155,108,240,0.65)]"
                       : "border-border bg-surface/60 hover:border-accent/40"
@@ -185,9 +191,7 @@ export default function IndustryShowcase() {
                       {tab.label}
                     </span>
                   </span>
-                  <p className={`relative mt-3 text-sm ${isActive ? "text-muted" : "text-muted/70"}`}>
-                    {tab.blurb}
-                  </p>
+                  <span className="relative mt-3 block text-sm text-muted">{tab.blurb}</span>
                 </button>
               );
             })}
@@ -195,10 +199,13 @@ export default function IndustryShowcase() {
         </div>
 
         <div
+          id="industry-examples"
+          role="group"
           className={`mt-14 grid gap-6 sm:grid-cols-2 ${
             EXAMPLES[active].length === 3 ? "lg:grid-cols-3" : "mx-auto max-w-4xl"
           }`}
-          aria-label={`${activeTab.label} examples`}>
+          aria-label={`${activeTab.label} examples`}
+        >
           <AnimatePresence mode="wait">
             {EXAMPLES[active].map((example, index) => (
               <motion.div
@@ -229,5 +236,6 @@ export default function IndustryShowcase() {
         </div>
       </div>
     </section>
+    </MotionConfig>
   );
 }

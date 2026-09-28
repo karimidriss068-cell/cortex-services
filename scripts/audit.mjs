@@ -154,6 +154,55 @@ function waitForServer(url, timeoutMs = 30000) {
 // Headless mode (screenshots + quick frame check)
 // ---------------------------------------------------------------------------
 
+async function checkOverflow(page) {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= width) return null;
+    // Name the widest offenders so the fix is obvious.
+    const culprits = [...document.querySelectorAll("body *")]
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.right > width + 1 && getComputedStyle(el).position !== "fixed";
+      })
+      .slice(0, 3)
+      .map((el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${[...el.classList].slice(0, 3).join(".")}`);
+    return { scrollWidth: document.documentElement.scrollWidth, width, culprits };
+  });
+}
+
+// /industries only: click the audience toggle that is not currently
+// selected (button[aria-pressed="false"]), wait out the crossfade, then
+// capture and overflow-check a few scroll positions of the swapped state.
+// Returns null if the page has no such toggle.
+async function screenshotAlternateTab(page, pagePath, viewport) {
+  const toggle = page.locator('button[aria-pressed="false"]').first();
+  if ((await toggle.count()) === 0) return null;
+  await toggle.scrollIntoViewIfNeeded();
+  await toggle.click();
+  await page.waitForTimeout(1200); // exit + enter crossfade
+  const slug = pagePath.replace(/\//g, "");
+  const shots = [];
+  const overflows = [];
+  const top = await toggle.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  const positions = [
+    ["a", top - 40],
+    ["b", top + viewport.height * 0.6],
+    ["c", max],
+  ];
+  for (const [tag, rawY] of positions) {
+    const y = Math.max(0, Math.min(max, Math.round(rawY)));
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    await page.waitForTimeout(500);
+    const filename = `${slug}-${viewport.name}-medical-${tag}.png`;
+    await page.screenshot({ path: path.join("audit/screenshots", filename) });
+    shots.push(filename);
+    const overflow = await checkOverflow(page);
+    if (overflow) overflows.push({ step: y / Math.max(1, max), ...overflow });
+  }
+  return { shots, overflows };
+}
+
 async function screenshotPage(page, pagePath, viewport) {
   const slug = pagePath === "/" ? "home" : pagePath.replace(/\//g, "");
   const shots = [];
@@ -171,19 +220,7 @@ async function screenshotPage(page, pagePath, viewport) {
     await page.screenshot({ path: path.join("audit/screenshots", filename) });
     shots.push(filename);
 
-    const overflow = await page.evaluate(() => {
-      const width = document.documentElement.clientWidth;
-      if (document.documentElement.scrollWidth <= width) return null;
-      // Name the widest offenders so the fix is obvious.
-      const culprits = [...document.querySelectorAll("body *")]
-        .filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.right > width + 1 && getComputedStyle(el).position !== "fixed";
-        })
-        .slice(0, 3)
-        .map((el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${[...el.classList].slice(0, 3).join(".")}`);
-      return { scrollWidth: document.documentElement.scrollWidth, width, culprits };
-    });
+    const overflow = await checkOverflow(page);
     if (overflow) overflows.push({ step, ...overflow });
   }
 
@@ -260,6 +297,24 @@ async function runHeadless(report) {
         report.push(`- No horizontal overflow at any screenshot position.`);
       }
       report.push(``);
+
+      if (pagePath === "/industries") {
+        const alt = await screenshotAlternateTab(page, pagePath, viewport);
+        if (alt) {
+          report.push(`**${viewport.name} (${viewport.width}px), second toggle tab** screenshots: ${alt.shots.join(", ")}`);
+          if (alt.overflows.length) {
+            headlessFailures += 1;
+            for (const o of alt.overflows) {
+              report.push(`- **FAIL horizontal overflow** (second tab) at ${Math.round(o.step * 100)}%: scrollWidth ${o.scrollWidth} > ${o.width} (${o.culprits.join(", ")})`);
+            }
+          } else {
+            report.push(`- No horizontal overflow at any second-tab screenshot position.`);
+          }
+        } else {
+          report.push(`- Second-tab step skipped: no button[aria-pressed="false"] found.`);
+        }
+        report.push(``);
+      }
       await page.close();
 
       const r = await checkReducedMotion(browser, pagePath, viewport);
