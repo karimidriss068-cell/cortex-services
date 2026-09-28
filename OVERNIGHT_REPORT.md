@@ -45,3 +45,60 @@ still open. Performance numbers live in [audit/report.md](audit/report.md).
 - **Decision:** the audit now records Chromium main-thread counters,
   because frame intervals were already flat at 60fps. See
   [audit/report.md](audit/report.md#step-3--scroll-fixes-one-audit-run-after-each--only).
+
+### 4. Homepage build
+
+Replaced the old homepage body with the 8 chapters from
+docs/REDESIGN_BRIEF.md: Hero → AgentOrchestra → EmailChapter →
+CallsSmsChapter → MoneyFlowChapter (MoneyWall folded in) → PinnedStats →
+BusinessCards (exactly 3) → FinalCta. IndustryShowcase moved to a new
+`/industries` page, every scenario card labeled SAMPLE. HowItWorks.tsx
+removed (superseded by AgentOrchestra). Every scroll scene goes through
+`src/lib/useScrollScene.ts`, which does nothing at all under
+`prefers-reduced-motion` (markup renders the finished state; the scene
+rewinds it). `npm run audit` gained a reduced-motion check (no
+ScrollTriggers/pins/Lenis, nothing left hidden by inline opacity) and an
+overflow check at 390px — both pass on every page. Ran design-agent and
+code-review-agent on the result; no further findings blocked the build.
+
+### 5. 3D layer, stage 1 (hero + subagents)
+
+Built per the "3D layer" section added to docs/REDESIGN_BRIEF.md: a
+persistent `<Canvas>` behind the whole site, capability-gated (skipped
+entirely under reduced-motion or no WebGL), driven by the existing
+Hero/AgentOrchestra ScrollTriggers rather than its own scroll listener.
+
+**This took most of a session to get working, and the honest account
+matters more than the summary:** the 3D layer initially rendered
+nothing at all — not even a flat color fill — despite the WebGL context
+being real (Metal GPU, not software) and genuinely issuing draw calls
+every frame. Screenshots that appeared to show 3D content (an
+orchestrator diagram, a floating sheet) turned out on closer inspection
+to be **pre-existing 2D content I misread as 3D output** — an
+embarrassing but important lesson in this session: I should have
+diffed against a pre-3D screenshot immediately, not after a long
+debugging detour.
+
+Per your instruction, the WIP (including all the debug scaffolding —
+a temp red material, an isolated test route, `frameloop="always"`) was
+committed to a separate `3d-wip` branch first, so none of it touched
+`overnight-redesign` while the bug was unsolved. Root cause, found via
+`document.elementsFromPoint` at the canvas's center against the real
+homepage: `z-0`, which I'd added to Hero/AgentOrchestra/CallsSms/
+MoneyFlow sections for "stacking safety," gave each section its own
+CSS stacking context — and since each comes later in the DOM than the
+persistent canvas, the *entire section*, not just its decorative
+layers, painted over the canvas. Reverting to plain `relative` fixed
+it immediately and correctly. Fixed and debug code removed on 3d-wip,
+then squashed into one clean commit on `overnight-redesign`
+(`03e5dde`). `3d-wip` stays pushed as the historical debugging record.
+Numbers: [audit/report.md](audit/report.md#step-5--3d-layer-stage-1-hero--subagents--runs06-3d-layer-hero-orchestratormd)
+(three.js chunk: 900KB raw / 237KB gzip, lazy-loaded; main-thread task
+time roughly tripled on desktop, one 333ms frame on first scroll only —
+likely one-time shader compilation, not chased further).
+
+**Decision:** continuing to `/how-it-works` and `/industries` without
+further 3D work for now (the brief's stage-by-stage build order calls
+for hero+subagents first, measure, then continue chapter by chapter —
+given how much this stage cost, I'm pausing the 3D expansion here
+rather than starting emails/calls/money-flow's 3D objects tonight).
