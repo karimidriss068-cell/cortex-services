@@ -17,6 +17,7 @@ const STAGES: Stage[] = [
   {
     id: "connect",
     index: "01",
+    icon: "connect",
     title: "Connect your accounting software",
     description:
       "Link QuickBooks, Xero, or upload invoices directly. Kortex reads what's outstanding — nothing else changes on your end.",
@@ -30,6 +31,7 @@ const STAGES: Stage[] = [
   {
     id: "monitor",
     index: "02",
+    icon: "monitor",
     title: "Monitor overdue invoices",
     description:
       "Every invoice is watched against its due date. The moment one goes overdue, Kortex flags it and starts the clock.",
@@ -43,6 +45,7 @@ const STAGES: Stage[] = [
   {
     id: "email-agent",
     index: "03",
+    icon: "email",
     title: "Email agent",
     description:
       "A reminder goes out in your business's voice — friendly first, firmer only if it has to be, always with a payment link.",
@@ -56,6 +59,7 @@ const STAGES: Stage[] = [
   {
     id: "call-agent",
     index: "04",
+    icon: "call",
     title: "Call agent",
     description:
       "If email goes quiet, Kortex places a polite follow-up call — never a hard-sell script, always able to take a payment plan.",
@@ -69,6 +73,7 @@ const STAGES: Stage[] = [
   {
     id: "sms-agent",
     index: "05",
+    icon: "sms",
     title: "SMS agent",
     description:
       "Short, direct texts with a payment link — the fastest channel for a customer who's ready to pay right now.",
@@ -82,6 +87,7 @@ const STAGES: Stage[] = [
   {
     id: "payment-tracking",
     index: "06",
+    icon: "payment",
     title: "Payment tracking",
     description:
       "Every payment — full, partial, or on a plan — is matched back to its invoice automatically, in real time.",
@@ -95,6 +101,7 @@ const STAGES: Stage[] = [
   {
     id: "reporting",
     index: "07",
+    icon: "reporting",
     title: "Reporting",
     description:
       "One dashboard shows what's outstanding, what's recovered, and how long it took — no spreadsheet required.",
@@ -102,7 +109,7 @@ const STAGES: Stage[] = [
       "Weekly recovery summary generated",
       "Sample period: $38,400 recovered of $52,100 flagged",
       "Average time to payment: 11 days",
-      "Report ready — ",
+      "Report ready — exported to dashboard",
     ],
   },
 ];
