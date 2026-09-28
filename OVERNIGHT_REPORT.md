@@ -305,8 +305,20 @@ sibling `cortex-services-review` checkout so this repo can call the API
 at all; `scripts/higgsfield-generate.ts` is the reusable runner (dry-run
 by default, `--go` to actually submit) that both agents and I used.
 
-**Running total: ~$0.79 of the $4.50 cap** (all three estimates, no
-confirmed dollar figures from the API itself).
+| 4 | Hero candidate A regenerated (dollar bills, not coins) — see note below | `bytedance/seedance-2.5/text-to-video` | $0.37 | not returned | ~$1.16 |
+
+request_id `3761d289-e501-4b84-80fa-6b6672c499f0`. **Not promoted to
+`hero-candidate-a.mp4`.** Saved to `hero-candidate-a-new.mp4` for review
+only: sampled frames across the clip show the $100 denomination and
+Franklin's portrait clearly legible and in sharp focus throughout, not
+"slightly out of focus or angled" as the prompt asked for — it reads as
+a specific, identifiable bill, which is exactly what was meant to be
+avoided (and closer to a legible currency reproduction than a
+commercial video should risk). Flagged to the user rather than
+overwritten or silently retried.
+
+**Running total: ~$1.16 of the $4.50 cap** (all estimates, no confirmed
+dollar figures from the API itself).
 
 ## What's still open
 
