@@ -37,3 +37,18 @@ body {
   background: var(--accent);
   color: var(--background);
 }
+
+/* Lenis smooth-scroll: prevent native smooth-scroll from fighting its
+   virtual scroll, and freeze the page while it reports "stopped". */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}

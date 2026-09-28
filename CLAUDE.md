@@ -34,7 +34,8 @@ lockups built on top of it: a compact horizontal wordmark for the navbar
 ([src/components/Logo.tsx](src/components/Logo.tsx)) and the full stacked
 lockup with the "AI Invoice Recovery" subtitle for the footer
 ([src/components/BrandLockup.tsx](src/components/BrandLockup.tsx)). The
-badge mark is also the favicon ([src/app/icon.svg](src/app/icon.svg)).
+badge mark is also the favicon ([src/app/icon.svg](src/app/icon.svg)) and
+the loader ([src/components/Loader.tsx](src/components/Loader.tsx)).
 
 ## Conversion
 
@@ -48,42 +49,67 @@ calendar iframe
 pointed at the `GHL_CALENDAR_ID` constant, inside the site's purple/gold
 styling.
 
-## Motion
+## Motion stack
 
-- [src/components/WordReveal.tsx](src/components/WordReveal.tsx) — headline
-  and section-heading text animates in word by word (on mount for the hero,
-  on scroll for section headings).
-- [src/components/StatCounter.tsx](src/components/StatCounter.tsx) — numbers
-  count up when scrolled into view.
-- [src/components/Parallax.tsx](src/components/Parallax.tsx) — subtle
-  parallax on decorative background glows.
-- [src/components/FadeIn.tsx](src/components/FadeIn.tsx) — shared
-  scroll-triggered fade/slide wrapper.
-- All of the above respect `prefers-reduced-motion` via Framer Motion's
-  `useReducedMotion`.
+GSAP + ScrollTrigger drive every scroll-tied animation; Lenis drives the
+smooth scroll; Framer Motion is reserved for small, non-scroll UI
+transitions (the loader, the industry-toggle tab crossfade, the toast
+pop-in). All scroll effects check `prefers-reduced-motion` and skip or
+flatten to a static state when it's set — never gate on it inside a
+render path, only in `useEffect`.
+
+- [src/lib/gsap.ts](src/lib/gsap.ts) — registers the ScrollTrigger plugin
+  once; import `gsap`/`ScrollTrigger` from here, not directly from `gsap`.
+- [src/components/SmoothScroll.tsx](src/components/SmoothScroll.tsx) —
+  mounted once in [src/app/layout.tsx](src/app/layout.tsx), bridges Lenis's
+  raf loop into GSAP's ticker and keeps ScrollTrigger in sync.
+- [src/components/Loader.tsx](src/components/Loader.tsx) — under 1.5s,
+  shows the K mark, then fades to reveal the homepage (Framer Motion).
+- [src/components/Hero.tsx](src/components/Hero.tsx) — word-by-word
+  headline reveal on mount, then a scroll-scrubbed dissolve (blur + fade +
+  a gold glow) as the hero scrolls out.
+- [src/components/MoneyWall.tsx](src/components/MoneyWall.tsx) — a
+  horizontal marquee of placeholder dollar amounts that flips from
+  "overdue" (muted red-violet) to "recovered" (gold) as the band scrolls
+  through.
+- [src/components/SampleToasts.tsx](src/components/SampleToasts.tsx) —
+  toast cards that slide in at scroll markers tied to section ids
+  (`stats-pin`, `how-it-works`, `industries`). Explicitly labeled "Sample"
+  — this is illustrative, not real customer data.
+- [src/components/PinnedStats.tsx](src/components/PinnedStats.tsx) — pins
+  the stats panel and scrubs the count-up to scroll position.
+- `HowItWorks` and `IndustryShowcase` use a plain GSAP `fromTo` +
+  `ScrollTrigger` for their on-scroll reveals.
 
 ## Hero
 
 [src/components/Hero.tsx](src/components/Hero.tsx) has a full-screen
 background video slot (drop `hero-background.mp4` / `hero-poster.jpg` into
 `public/videos/`, see the README there) with a dark purple overlay for
-readability. Until a real video exists,
-[src/components/HeroBackdrop.tsx](src/components/HeroBackdrop.tsx) renders a
-code-based fallback: floating bills/coins and ticking dollar amounts.
+readability. The video's `src` is set imperatively after mount so it never
+blocks first paint. Until a real video exists,
+[src/components/HeroCanvas.tsx](src/components/HeroCanvas.tsx) draws a
+canvas particle fallback (drifting dollar glyphs) — particle count drops on
+mobile and under `prefers-reduced-motion`, and the hero is the only place
+in the site that runs a canvas loop.
 
 ## Tech stack
 
 - Next.js (App Router) + TypeScript
 - Tailwind CSS v4 (theme tokens in [src/app/globals.css](src/app/globals.css))
-- Framer Motion for scroll animations, word reveals, count-ups, and parallax
+- GSAP + ScrollTrigger for scroll animation, Lenis for smooth scroll,
+  Framer Motion for small UI transitions only (see "Motion stack" above)
 
 ## Structure
 
 Homepage is intentionally short — [src/app/page.tsx](src/app/page.tsx)
-composes exactly: Hero, Stats, How It Works, Industry toggle, Final CTA.
-Don't add more homepage sections without discussing scope first.
+composes: Loader, sticky Navbar, Hero, MoneyWall, PinnedStats,
+HowItWorks, IndustryShowcase, FinalCta, Footer, plus the fixed
+SampleToasts overlay. Don't add more homepage sections without discussing
+scope first.
 
-Stats in [src/components/Stats.tsx](src/components/Stats.tsx) are explicitly
-marked PLACEHOLDER with a `TODO` comment on each — replace with sourced
-figures before launch, and don't present them as real claims in the
-meantime.
+Stats in [src/components/PinnedStats.tsx](src/components/PinnedStats.tsx)
+are explicitly marked PLACEHOLDER with a `TODO` comment on each — replace
+with sourced figures before launch, and don't present them as real claims
+in the meantime. Same goes for the dollar amounts in MoneyWall and the
+messages in SampleToasts — decorative/illustrative only.

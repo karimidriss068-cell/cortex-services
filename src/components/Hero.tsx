@@ -1,72 +1,154 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
-import HeroBackdrop from "./HeroBackdrop";
-import WordReveal from "./WordReveal";
+import { useEffect, useRef } from "react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import HeroCanvas from "./HeroCanvas";
 import { BOOKING_URL } from "@/lib/constants";
 
-export default function Hero() {
-  return (
-    <section className="relative flex min-h-screen items-center overflow-hidden">
-      {/* Code-based fallback (floating bills/coins) shown until a real
-          video exists. */}
-      <HeroBackdrop />
+const HEADLINE = "Stop chasing the money you already earned.".split(" ");
+const GOLD_FROM_INDEX = 4;
 
-      {/* Background video placeholder.
-          Drop hero-background.mp4 / hero-poster.jpg into public/videos/
-          and it will autoplay behind the overlay below. */}
+export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  const subRef = useRef<HTMLParagraphElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const trustRef = useRef<HTMLParagraphElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Defer the video fetch until after mount so it never blocks first paint.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.src = "/videos/hero-background.mp4";
+    video.load();
+  }, []);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const headline = headlineRef.current;
+    if (!headline) return;
+
+    const words = headline.querySelectorAll<HTMLElement>("[data-word]");
+
+    if (reduceMotion) {
+      gsap.set([words, subRef.current, ctaRef.current, trustRef.current], {
+        opacity: 1,
+        y: 0,
+      });
+      return;
+    }
+
+    const intro = gsap.timeline({ delay: 0.9 });
+    intro
+      .fromTo(
+        words,
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.08 }
+      )
+      .fromTo(
+        subRef.current,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5 },
+        "-=0.2"
+      )
+      .fromTo(
+        ctaRef.current,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5 },
+        "-=0.25"
+      )
+      .fromTo(trustRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5 }, "-=0.2");
+
+    const dissolve = ScrollTrigger.create({
+      trigger: sectionRef.current,
+      start: "top top",
+      end: "bottom top",
+      scrub: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        gsap.set(headline, {
+          opacity: 1 - p,
+          filter: `blur(${p * 16}px)`,
+          scale: 1 + p * 0.12,
+        });
+        if (contentRef.current) {
+          gsap.set(contentRef.current, { opacity: Math.max(0, 1 - p * 1.15) });
+        }
+        if (glowRef.current) {
+          gsap.set(glowRef.current, { opacity: p * 0.8 });
+        }
+      },
+    });
+
+    return () => {
+      intro.kill();
+      dissolve.kill();
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-screen items-center overflow-hidden"
+    >
+      {/* Canvas fallback (drifting money particles) shown until a real
+          video exists, and always underneath it for the dissolve glow. */}
+      <HeroCanvas />
+
+      {/* Background video placeholder. Src is set imperatively after mount
+          (see effect above) so it never blocks first paint. Drop
+          hero-poster.jpg into public/videos/ for the poster frame. */}
       <video
+        ref={videoRef}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
         autoPlay
         muted
         loop
         playsInline
+        preload="none"
         poster="/videos/hero-poster.jpg"
-      >
-        <source src="/videos/hero-background.mp4" type="video/mp4" />
-      </video>
+      />
 
+      <div
+        ref={glowRef}
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_45%,rgba(217,184,114,0.35),transparent_60%)] opacity-0"
+      />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_0%,rgba(155,108,240,0.16),transparent_55%)]" />
       <div className="absolute inset-0 -z-10 bg-background/70" />
 
-      <div className="relative mx-auto max-w-4xl px-6 py-32 text-center">
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-8 inline-block rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm text-muted"
-        >
+      <div ref={contentRef} className="relative mx-auto max-w-4xl px-6 py-32 text-center">
+        <p className="mb-8 inline-block rounded-full border border-border bg-surface/70 px-4 py-1.5 text-sm uppercase tracking-[0.2em] text-muted">
           AI-Powered Invoice Recovery
-        </motion.p>
+        </p>
 
-        <h1 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl md:text-6xl">
-          <WordReveal text="Stop chasing the money" trigger="mount" baseDelay={0.15} />
-          {" "}
-          <WordReveal
-            text="you already earned."
-            trigger="mount"
-            startIndex={4}
-            baseDelay={0.15}
-            className="text-gold"
-          />
+        <h1
+          ref={headlineRef}
+          className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl md:text-6xl"
+        >
+          {HEADLINE.map((word, i) => (
+            <span
+              key={`${word}-${i}`}
+              data-word
+              className={`inline-block ${i >= GOLD_FROM_INDEX ? "text-gold" : ""}`}
+            >
+              {word}
+              {i < HEADLINE.length - 1 ? " " : ""}
+            </span>
+          ))}
         </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.9 }}
-          className="mx-auto mt-6 max-w-2xl text-lg text-muted"
-        >
+        <p ref={subRef} className="mx-auto mt-6 max-w-2xl text-lg text-muted">
           Kortex Recover uses AI to follow up, negotiate, and collect on
           overdue invoices automatically — so contractors and medical
           practices get paid faster, without the awkward calls.
-        </motion.p>
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1.05 }}
+        <div
+          ref={ctaRef}
           className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
           <Link
@@ -81,17 +163,12 @@ export default function Hero() {
           >
             See How It Works
           </a>
-        </motion.div>
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 1.2 }}
-          className="mt-10 text-sm text-muted"
-        >
+        <p ref={trustRef} className="mt-10 text-sm text-muted">
           Built for roofing, electrical, HVAC, plumbing & general
           contractors — and med spas & private practices.
-        </motion.p>
+        </p>
       </div>
     </section>
   );

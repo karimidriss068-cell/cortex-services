@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import FadeIn from "./FadeIn";
-import WordReveal from "./WordReveal";
+import { gsap } from "@/lib/gsap";
 
 type Audience = "contractors" | "medical";
 
@@ -69,37 +68,66 @@ const TABS: { id: Audience; label: string }[] = [
 
 export default function IndustryShowcase() {
   const [active, setActive] = useState<Audience>("contractors");
+  const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const header = headerRef.current;
+    if (!header) return;
+
+    if (reduceMotion) {
+      gsap.set(header, { opacity: 1, y: 0 });
+      return;
+    }
+
+    const tween = gsap.fromTo(
+      header,
+      { opacity: 0, y: 24 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        ease: "power3.out",
+        scrollTrigger: { trigger: header, start: "top 75%" },
+      }
+    );
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
 
   return (
     <section id="industries" className="px-6 py-24">
       <div className="mx-auto max-w-6xl">
-        <FadeIn className="mx-auto max-w-2xl text-center">
+        <div ref={headerRef} className="mx-auto max-w-2xl text-center">
           <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
-            <WordReveal text="Built for businesses that do the work and wait to get paid" />
+            Built for businesses that do the work and wait to get paid
           </h2>
           <p className="mt-4 text-muted">
             Whether you&apos;re running crews or running a practice, Kortex
             Recover adapts its tone and timing to your industry.
           </p>
-        </FadeIn>
 
-        <FadeIn delay={0.1} className="mt-10 flex justify-center">
-          <div className="inline-flex rounded-full border border-border bg-surface p-1">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActive(tab.id)}
-                className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
-                  active === tab.id
-                    ? "bg-accent text-background"
-                    : "text-muted hover:text-foreground"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="mt-10 flex justify-center">
+            <div className="inline-flex rounded-full border border-border bg-surface p-1">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActive(tab.id)}
+                  className={`rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                    active === tab.id
+                      ? "bg-accent text-background"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </FadeIn>
+        </div>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="wait">
@@ -112,9 +140,7 @@ export default function IndustryShowcase() {
                 transition={{ duration: 0.35, delay: index * 0.05 }}
                 className="rounded-2xl border border-border bg-surface p-6"
               >
-                <p className="text-sm font-semibold text-accent">
-                  {example.trade}
-                </p>
+                <p className="text-sm font-semibold text-accent">{example.trade}</p>
                 <p className="mt-3 text-foreground">{example.scenario}</p>
                 <p className="mt-3 text-sm text-muted">{example.outcome}</p>
               </motion.div>
