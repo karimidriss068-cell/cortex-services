@@ -50,7 +50,7 @@ export default function SampleToasts() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
-            className="flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-surface/90 px-4 py-3 shadow-[0_10px_40px_-10px_rgba(155,108,240,0.35)] backdrop-blur sm:max-w-sm"
+            className="flex max-w-xs items-center gap-3 rounded-2xl border border-border bg-surface/95 px-4 py-3 shadow-[0_10px_40px_-10px_rgba(155,108,240,0.35)] sm:max-w-sm"
           >
             <span className="h-2 w-2 shrink-0 rounded-full bg-gold" />
             <p className="text-sm text-foreground">{active.message}</p>
