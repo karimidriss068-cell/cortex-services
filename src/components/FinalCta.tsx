@@ -1,47 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { useScrollScene } from "@/lib/useScrollScene";
 import { BOOKING_URL } from "@/lib/constants";
 
 export default function FinalCta() {
-  const cardRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const card = cardRef.current;
-    if (!card) return;
-
-    if (reduceMotion) {
-      gsap.set(card, { opacity: 1, y: 0 });
-      return;
-    }
-
-    const tween = gsap.fromTo(
-      card,
+  useScrollScene(sectionRef, (section) => {
+    gsap.fromTo(
+      section.querySelector("[data-cta-card]"),
       { opacity: 0, y: 28 },
       {
         opacity: 1,
         y: 0,
         duration: 0.7,
         ease: "power3.out",
-        scrollTrigger: { trigger: card, start: "top 80%" },
+        scrollTrigger: { trigger: section, start: "top 75%" },
       }
     );
-
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, []);
+  });
 
   return (
-    <section id="book-a-call" className="relative overflow-hidden px-6 py-24">
+    <section id="book-a-call" data-chapter="final-cta" ref={sectionRef} className="relative overflow-hidden px-4 py-24 sm:px-6">
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-3xl" />
 
       <div
-        ref={cardRef}
+        data-cta-card
         className="relative mx-auto max-w-3xl rounded-3xl border border-border bg-gradient-to-br from-surface to-background px-8 py-16 text-center"
       >
         <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">

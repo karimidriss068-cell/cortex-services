@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
+import SampleBadge from "./home/SampleBadge";
 
 type Audience = "contractors" | "medical";
 
@@ -12,6 +13,8 @@ type Example = {
   outcome: string;
 };
 
+// SAMPLE scenarios — illustrative only, not real client results. Every
+// card is labeled SAMPLE on the page.
 const EXAMPLES: Record<Audience, Example[]> = {
   contractors: [
     {
@@ -99,7 +102,7 @@ export default function IndustryShowcase() {
   }, []);
 
   return (
-    <section id="industries" className="px-6 py-24">
+    <section id="industries" className="px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <div ref={headerRef} className="mx-auto max-w-2xl text-center">
           <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
@@ -108,6 +111,9 @@ export default function IndustryShowcase() {
           <p className="mt-4 text-muted">
             Whether you&apos;re running crews or running a practice, Kortex
             Recover adapts its tone and timing to your industry.
+          </p>
+          <p className="mt-2 text-xs text-muted/80">
+            Sample scenarios for illustration, not client results.
           </p>
 
           <div className="mt-10 flex justify-center">
@@ -140,7 +146,10 @@ export default function IndustryShowcase() {
                 transition={{ duration: 0.35, delay: index * 0.05 }}
                 className="rounded-2xl border border-border bg-surface p-6"
               >
-                <p className="text-sm font-semibold text-accent">{example.trade}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-accent">{example.trade}</p>
+                  <SampleBadge />
+                </div>
                 <p className="mt-3 text-foreground">{example.scenario}</p>
                 <p className="mt-3 text-sm text-muted">{example.outcome}</p>
               </motion.div>

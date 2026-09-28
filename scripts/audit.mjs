@@ -7,10 +7,13 @@
 // Two modes:
 //
 //   npm run audit        Screenshots each page at desktop (1440px) and
-//                        mobile (390px) widths at several scroll positions
-//                        (for design review), then a quick wheel-scroll
-//                        frame check. Not a scroll-performance measurement —
-//                        use audit:real for that.
+//                        mobile (390px) widths at 13 scroll positions (for
+//                        design review), fails on horizontal overflow, and
+//                        runs the reduced-motion check (no ScrollTriggers,
+//                        pins, Lenis or hidden content under
+//                        prefers-reduced-motion). Exits non-zero on any
+//                        failure. Not a performance measurement — use
+//                        audit:real for that.
 //
 //   npm run audit:real   Scroll-performance measurement. Chromium's new
 //                        headless mode (full browser, real GPU compositing —
@@ -43,11 +46,11 @@ import path from "node:path";
 const PORT = 4790;
 const BASE_URL = `http://localhost:${PORT}`;
 const JANK_THRESHOLD_MS = 50;
-const SCROLL_DURATION_MS = 4000;
-const SCREENSHOT_STEPS = [0, 0.33, 0.66, 1];
+// Dense enough to catch each pinned chapter mid-scrub on the long homepage.
+const SCREENSHOT_STEPS = Array.from({ length: 13 }, (_, i) => i / 12);
 
 // Extend as new pages are added during the redesign.
-const DEFAULT_PAGES = ["/", "/book"];
+const DEFAULT_PAGES = ["/", "/industries", "/book"];
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -153,6 +156,7 @@ function waitForServer(url, timeoutMs = 30000) {
 async function screenshotPage(page, pagePath, viewport) {
   const slug = pagePath === "/" ? "home" : pagePath.replace(/\//g, "");
   const shots = [];
+  const overflows = [];
 
   const scrollHeight = await page.evaluate(
     () => document.documentElement.scrollHeight - window.innerHeight
@@ -161,62 +165,78 @@ async function screenshotPage(page, pagePath, viewport) {
   for (const step of SCREENSHOT_STEPS) {
     const y = Math.max(0, Math.round(scrollHeight * step));
     await page.evaluate((y) => window.scrollTo(0, y), y);
-    await page.waitForTimeout(250);
-    const filename = `${slug}-${viewport.name}-${Math.round(step * 100)}pct.png`;
-    const filepath = path.join("audit/screenshots", filename);
-    await page.screenshot({ path: filepath });
+    await page.waitForTimeout(400);
+    const filename = `${slug}-${viewport.name}-${String(Math.round(step * 100)).padStart(3, "0")}pct.png`;
+    await page.screenshot({ path: path.join("audit/screenshots", filename) });
     shots.push(filename);
+
+    const overflow = await page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= width) return null;
+      // Name the widest offenders so the fix is obvious.
+      const culprits = [...document.querySelectorAll("body *")]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.right > width + 1 && getComputedStyle(el).position !== "fixed";
+        })
+        .slice(0, 3)
+        .map((el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}.${[...el.classList].slice(0, 3).join(".")}`);
+      return { scrollWidth: document.documentElement.scrollWidth, width, culprits };
+    });
+    if (overflow) overflows.push({ step, ...overflow });
   }
 
-  return shots;
+  return { shots, overflows };
 }
 
-async function measureJankHeadless(page) {
-  // Uses real wheel events (page.mouse.wheel), not window.scrollTo —
-  // Lenis only intercepts wheel/touch input.
-  await page.mouse.move(720, 450);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
-
-  await page.evaluate(() => {
-    window.__frameLog = [];
-    let last = performance.now();
-    function tick() {
-      const now = performance.now();
-      window.__frameLog.push({ delta: now - last, scrollY: window.scrollY });
-      last = now;
-      window.__frameLoopId = requestAnimationFrame(tick);
-    }
-    window.__frameLoopId = requestAnimationFrame(tick);
+// Under prefers-reduced-motion the site must create no scroll-tied
+// animation at all: no ScrollTriggers, no pins, no Lenis, and no
+// GSAP-written inline opacity hiding content. Uses the read-only
+// window.__kortexMotion hook from src/lib/gsap.ts.
+async function checkReducedMotion(browser, pagePath, viewport) {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    reducedMotion: "reduce",
   });
-
-  const scrollHeight = await page.evaluate(
-    () => document.documentElement.scrollHeight - window.innerHeight
-  );
-  const tickMs = 16;
-  const ticks = Math.max(1, Math.round(SCROLL_DURATION_MS / tickMs));
-  const deltaPerTick = scrollHeight / ticks;
-
-  for (let i = 0; i < ticks; i++) {
-    await page.mouse.wheel(0, deltaPerTick);
-    await page.waitForTimeout(tickMs);
+  try {
+    const page = await context.newPage();
+    await page.goto(`${BASE_URL}${pagePath}`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(1200);
+    // Scroll through so any lazily-created trigger would exist by the end.
+    await page.evaluate(async () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      for (let y = 0; y <= max; y += innerHeight) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 60));
+      }
+    });
+    return await page.evaluate(() => {
+      const motion = window.__kortexMotion;
+      const triggers = motion ? motion.scrollTriggers() : [];
+      // iframes excluded: third-party embeds (the GHL calendar) manage their own opacity.
+      const hidden = [...document.querySelectorAll("main [style]:not(iframe)")]
+        .filter((el) => el.style.opacity !== "" && Number(el.style.opacity) < 0.05)
+        .map((el) => el.tagName.toLowerCase() + (el.className ? "." + String(el.className).split(" ")[0] : ""));
+      return {
+        hookPresent: Boolean(motion),
+        triggers,
+        pinSpacers: document.querySelectorAll(".pin-spacer").length,
+        lenis: document.documentElement.classList.contains("lenis"),
+        hidden: hidden.slice(0, 5),
+        hiddenCount: hidden.length,
+      };
+    });
+  } finally {
+    await context.close();
   }
-
-  await page.waitForTimeout(300);
-
-  const frameLog = await page.evaluate(() => {
-    cancelAnimationFrame(window.__frameLoopId);
-    return window.__frameLog;
-  });
-
-  return frameLog
-    .filter((f) => f.delta > JANK_THRESHOLD_MS)
-    .map((f) => ({ deltaMs: Math.round(f.delta), scrollY: f.scrollY }));
 }
+
+let headlessFailures = 0;
 
 async function runHeadless(report) {
   mkdirSync("audit/screenshots", { recursive: true });
   const browser = (activeBrowser = await launchBrowser());
+  const reduced = [];
 
   for (const pagePath of PAGES) {
     report.push(`## ${pagePath}`, ``);
@@ -226,21 +246,43 @@ async function runHeadless(report) {
         viewport: { width: viewport.width, height: viewport.height },
       });
       await page.goto(`${BASE_URL}${pagePath}`, { waitUntil: "networkidle" });
+      await page.waitForTimeout(1600); // loader + intro
 
-      const shots = await screenshotPage(page, pagePath, viewport);
+      const { shots, overflows } = await screenshotPage(page, pagePath, viewport);
       report.push(`**${viewport.name} (${viewport.width}px)** screenshots: ${shots.join(", ")}`);
-
-      const jankFrames = await measureJankHeadless(page);
-      if (jankFrames.length === 0) {
-        report.push(`- No frames over ${JANK_THRESHOLD_MS}ms during a ${SCROLL_DURATION_MS}ms scroll (headless — not a perf measurement; see audit:real).`);
+      if (overflows.length) {
+        headlessFailures += 1;
+        for (const o of overflows) {
+          report.push(`- **FAIL horizontal overflow** at ${Math.round(o.step * 100)}%: scrollWidth ${o.scrollWidth} > ${o.width} (${o.culprits.join(", ")})`);
+        }
       } else {
-        report.push(`- ${jankFrames.length} frame(s) over ${JANK_THRESHOLD_MS}ms:`);
-        for (const f of jankFrames) report.push(`  - ${f.deltaMs}ms at scrollY=${f.scrollY}`);
+        report.push(`- No horizontal overflow at any screenshot position.`);
       }
       report.push(``);
       await page.close();
+
+      const r = await checkReducedMotion(browser, pagePath, viewport);
+      reduced.push({ pagePath, viewport: viewport.name, ...r });
     }
   }
+
+  report.push(`## Reduced motion`, ``,
+    `Each page loaded with \`prefers-reduced-motion: reduce\` and scrolled top to bottom. ` +
+      `Pass = no ScrollTriggers, no pin spacers, no Lenis, and no content left hidden by inline opacity.`, ``,
+    `| Page | Viewport | ScrollTriggers | Pins | Lenis | Hidden by inline opacity | Result |`,
+    `|---|---|---|---|---|---|---|`);
+  for (const r of reduced) {
+    const pass = r.triggers.length === 0 && r.pinSpacers === 0 && !r.lenis && r.hiddenCount === 0;
+    if (!pass) headlessFailures += 1;
+    report.push(
+      `| ${r.pagePath} | ${r.viewport} | ${r.triggers.length ? r.triggers.map((t) => t.trigger).join(", ") : 0} | ` +
+        `${r.pinSpacers} | ${r.lenis ? "yes" : "no"} | ${r.hiddenCount ? r.hidden.join(", ") : 0} | ${pass ? "pass" : "**FAIL**"} |`
+    );
+    if (!r.hookPresent && r.pagePath !== "/book") {
+      report.push(`| | | _(motion hook not found — page may not load src/lib/gsap.ts; trigger count unverified)_ | | | | |`);
+    }
+  }
+  report.push(``);
 }
 
 // ---------------------------------------------------------------------------
@@ -704,6 +746,10 @@ async function run() {
     await waitForServer(BASE_URL);
     if (REAL) await runReal(report);
     else await runHeadless(report);
+    if (headlessFailures) {
+      report.push(`**${headlessFailures} check(s) failed** — see FAIL rows above.`);
+      process.exitCode = 1;
+    }
   } finally {
     await cleanup();
     writeFileSync(OUT_PATH, report.join("\n"));

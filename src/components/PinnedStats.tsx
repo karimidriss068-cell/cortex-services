@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useScrollScene } from "@/lib/useScrollScene";
 import { ScrollTrigger } from "@/lib/gsap";
+import ChapterHeading from "./home/ChapterHeading";
+import SampleBadge from "./home/SampleBadge";
 
 // PLACEHOLDER figures for layout/design purposes only — not real claims.
 const STATS = [
@@ -28,30 +31,27 @@ const STATS = [
   },
 ];
 
+const format = (stat: (typeof STATS)[number], value: number) =>
+  `${value.toFixed(stat.decimals)}${stat.suffix}`;
+
 export default function PinnedStats() {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const numberRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
-  useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const section = sectionRef.current;
-    if (!section) return;
-
-    if (reduceMotion) {
-      STATS.forEach((stat, i) => {
-        const el = numberRefs.current[i];
-        if (el) el.textContent = `${stat.value.toFixed(stat.decimals)}${stat.suffix}`;
-      });
-      return;
-    }
-
+  // Markup shows the final figures (reduced-motion state); the scene
+  // rewinds them to zero and scrubs the count-up to scroll position.
+  useScrollScene(sectionRef, (section) => {
     // Only touch the DOM when the displayed string actually changes — a
     // textContent write invalidates layout even when the text is identical,
     // and at scroll speed most ticks don't change the rounded value.
-    const shown = STATS.map((stat) => `0${stat.suffix}`);
+    const shown = STATS.map((stat) => format(stat, 0));
+    STATS.forEach((_, i) => {
+      const el = numberRefs.current[i];
+      if (el) el.textContent = shown[i];
+    });
 
-    const pinTrigger = ScrollTrigger.create({
+    ScrollTrigger.create({
       trigger: section,
       start: "top top",
       end: "+=100%",
@@ -61,34 +61,30 @@ export default function PinnedStats() {
         STATS.forEach((stat, i) => {
           const el = numberRefs.current[i];
           if (!el) return;
-          const text = `${(stat.value * self.progress).toFixed(stat.decimals)}${stat.suffix}`;
+          const text = format(stat, stat.value * self.progress);
           if (text === shown[i]) return;
           shown[i] = text;
           el.textContent = text;
         });
       },
     });
-
-    return () => {
-      pinTrigger.kill();
-    };
-  }, []);
+  });
 
   return (
-    <section id="stats-pin" ref={sectionRef} className="relative">
-      <div ref={panelRef} className="flex min-h-screen items-center px-6 py-24">
-        <div className="mx-auto w-full max-w-6xl rounded-3xl border border-border bg-surface/60 px-8 py-16">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
-              Results that speak for themselves
-            </h2>
-            <p className="mt-4 text-sm text-muted">
-              Placeholder figures for now — every business gets a tailored,
-              sourced recovery estimate.
-            </p>
+    <section id="stats" data-chapter="stats" ref={sectionRef} className="relative">
+      <div ref={panelRef} className="flex min-h-[100svh] items-center px-4 py-24 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl rounded-3xl border border-border bg-surface/60 px-5 py-12 sm:px-8 sm:py-16">
+          <ChapterHeading
+            index="05"
+            eyebrow="By the numbers"
+            title="What recovery could look like"
+            lede="Placeholder figures while we source real ones. Every business gets its own estimate on the call."
+          />
+          <div className="mt-4 flex justify-center">
+            <SampleBadge />
           </div>
 
-          <div className="mt-12 grid gap-8 sm:grid-cols-3">
+          <div className="mt-10 grid gap-8 sm:mt-12 sm:grid-cols-3">
             {STATS.map((stat, i) => (
               <div key={stat.label} className="text-center">
                 <p className="font-serif text-4xl font-semibold tabular-nums text-gold sm:text-5xl">
@@ -97,7 +93,7 @@ export default function PinnedStats() {
                       numberRefs.current[i] = el;
                     }}
                   >
-                    0{stat.suffix}
+                    {format(stat, stat.value)}
                   </span>
                 </p>
                 <p className="mt-2 text-sm text-muted">{stat.label}</p>
