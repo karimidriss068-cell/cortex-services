@@ -9,7 +9,8 @@
     "lint": "eslint",
     "build:hero-loops": "node scripts/build-hero-loops.mjs",
     "audit": "node scripts/audit.mjs",
-    "audit:real": "node scripts/audit.mjs --real"
+    "audit:real": "node scripts/audit.mjs --real",
+    "check:samples": "node scripts/check-sample-labels.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

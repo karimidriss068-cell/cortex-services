@@ -1,4 +1,5 @@
 import { gsap } from "@/lib/gsap";
+import SampleBadge from "./home/SampleBadge";
 
 // PLACEHOLDER dollar amounts for the visual drift effect only — not real data.
 const AMOUNTS = [
@@ -72,6 +73,8 @@ export function createMoneyWallMarquees(root: HTMLElement) {
 export default function MoneyWall() {
   return (
     <div className="relative overflow-hidden border-y border-border/60 bg-surface/30 py-4 sm:py-6">
+      {/* The chips are illustrative amounts, so the band itself is labeled. */}
+      <SampleBadge className="absolute right-3 top-1.5 z-10 bg-background/80 sm:right-6" />
       <div className="flex flex-col gap-3 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] sm:gap-4">
         <MarqueeRow />
         <MarqueeRow reverse />

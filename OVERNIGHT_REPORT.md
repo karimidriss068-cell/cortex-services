@@ -143,18 +143,113 @@ flagged it as broken. If you want the same level of design polish
 `/how-it-works` just got (icons, more distinct visual treatment per
 audience), that's a good next task to hand to design-agent.
 
+### 8. `/industries` polish (design-agent + code-review-agent)
+
+Both passes done and pushed (`65e3c24`, `afefc82`). Design: trade/audience
+icons (hard hat, medical cross, seven trade icons), the tab toggle is now
+two large selectable panels, cards have a gold key figure, staggered
+reveal. Code review: Framer's motion now honors reduced motion
+(`MotionConfig`), a contrast fix, toggle a11y, and the audit now clicks the
+toggle and screenshots the Medical tab at both viewports (it had never been
+captured). One cosmetic leftover: switching tabs changes the grid columns a
+moment before the old cards finish fading.
+
+### 9. 3D stage 3 (emails) — ready for a phone test
+
+Envelope opens, paper plane arcs out, gold payment-link ring returns and
+pulses; driven by EmailChapter's existing ScrollTrigger. Numbers in
+[audit/report.md](audit/report.md) "Step 7": desktop cold main-thread task
+1216 → 1338ms (edge of noise), mobile unchanged, no dropped frames, chunk
++2.9 KB. **Stopped here as asked; nothing further built.** What to look at
+on the phone: on 390px the scene sits behind the heading, so I dimmed it to
+40% — check whether it reads as a pleasant accent or as noise behind the text
+(the dim level is one constant in `EmailScene.tsx`).
+
+### 10. Copy scan: pricing, guarantees, real-results claims, SAMPLE labels
+
+**No pricing wording was changed.** Method: regex scan of all of `src/`
+for pricing/guarantee/results terms, then a read of the surrounding copy in
+every hit, plus a headless check (`npm run check:samples`) that every dollar
+amount / percentage / multiplier / day / invoice count on `/`,
+`/how-it-works`, `/industries` (both tabs) and `/book` has a SAMPLE /
+placeholder / illustrative label within 6 ancestors.
+
+**"Only pay when paid" / "no upfront cost":** zero hits in any visible copy.
+The phrases appear only inside code comments and the brief, as prohibitions
+(`src/components/home/BusinessCards.tsx:9-10`, `docs/REDESIGN_BRIEF.md`).
+The pricing statement that *is* shipped is accurate to the brief:
+`BusinessCards.tsx:21` — "A one-time setup fee, then a percentage of what
+Kortex brings back. The more we recover, the more we earn…", with title
+"Paid in part from what we recover" (`:20`) and section title "We do the
+work. We earn a share of what comes back." (`:54`).
+
+**Hits that imply an outcome or a result** (wording left as-is; ordered by
+how much I'd want a human to look at them):
+
+1. `src/components/IndustryShowcase.tsx:66` — "recovers **80% of the
+   balance within 30 days**" (med spa card). A specific recovery-rate and
+   timeframe; sits under a SAMPLE badge and the page's "Sample scenarios for
+   illustration, not client results" note, but the sentence itself reads as a
+   promise.
+2. `IndustryShowcase.tsx:32` — "recovers payment **in 9 days**" (roofing card).
+   Same shape.
+3. `PinnedStats.tsx:13-31` — **93%** recovery rate, **3.2x** faster, **0 hrs**
+   spent on collection calls. Labeled placeholders with TODOs and a SAMPLE
+   badge ("Placeholder figures while we source real ones", `:81`), but "0 hrs"
+   is an absolute claim and the section heading "What recovery could look
+   like" (`:79`) is the only thing softening it. Must be sourced or removed
+   before launch (already the standing TODO).
+4. `src/components/Hero.tsx:168` and `src/app/layout.tsx:24` (site meta
+   description) — "…get paid **faster**, without the awkward calls." An
+   unsourced comparative claim in the most prominent copy on the site and in
+   search snippets. Not labeled, because it isn't a demo number.
+5. `src/components/FinalCta.tsx:38-39` — "we'll show you **exactly how much**
+   Kortex Recover could get back for your business." Implies a concrete
+   recovery estimate on the call.
+6. `IndustryShowcase.tsx:40, 48, 56, 74, 82` — outcome sentences that state
+   results: "secures a payment plan the client sticks to", "gets it paid
+   before it reaches collections", "nudges customers … until each one
+   clears", "recovering balances without staff phone time", "until the
+   balance is settled". All under SAMPLE badges, but phrased as what Kortex
+   does, not what it might do.
+7. `src/components/home/BusinessCards.tsx:26` — "…so customers pay and keep
+   coming back." Mild implied outcome.
+8. `/book` (**not touched**, per the rules): `src/app/book/page.tsx:9` "Book a
+   **free** recovery consultation … see how much you could get back",
+   `:19` "Book your **free** recovery call", `:26` "**Free**, no-obligation call
+   — just 15 minutes". "Free" here describes the call, not the service, but
+   sits one section away from pricing copy that says there is a setup fee, so
+   it is worth a human read alongside the pricing pass. Also
+   `src/app/layout.tsx` description: "helping … get paid faster".
+
+**Real client results / testimonials / logos:** none found. No "clients saw",
+"case study", "trusted by", ROI or named-customer claims anywhere. The
+IndustryShowcase page-level note says so explicitly.
+
+**SAMPLE labeling — confirmed, with one fix.** The headless check found one
+unlabeled band on the first run: the **MoneyWall marquee chips** on `/`
+(`$4,280 overdue`, `$11,950 …`, 32 text nodes) sat far from any label. Fixed
+by adding a SAMPLE badge to the band (`MoneyWall.tsx`); the check now reports
+0 unlabeled figures on all four pages at 1440px. Everything else was already
+covered: the email invoice and payment cards, call card and SMS thread,
+money-flow counter, stats panel, every industry card on both tabs, every
+`/how-it-works` log panel ("Sample log, illustrative only") and the toasts.
+Caveats: the check is deliberately lenient (a label in a nearby container
+counts), it ran at 1440px only, and it can't judge whether a badge is placed
+sensibly — e.g. the email body's `$6,700` has no badge of its own, it relies
+on the SAMPLE badges on the invoice card and toasts beside it.
+
 ## What's still open
 
 - The ~233ms hero stall (step 2) and the two shader/pin-related dropped
   frames (steps 5 and 6) — none root-caused to a fix, all documented.
-- 3D layer stages 2–8 (emails, calls/SMS, money flow, stats, business
-  cards, final CTA, `/how-it-works`, `/industries`) from the brief's "3D
-  layer" object list — not started. Stage 1 (hero + subagents) alone
+- 3D layer: emails is done (9). Not started: calls/SMS, money flow, stats,
+  business cards, final CTA, `/how-it-works`, `/industries`. Stage 1 (hero + subagents) alone
   took most of a session; the architecture (`src/lib/scene3d/store.ts`,
   the capability gate, the resources-ref/dispose pattern) is reusable
   for the rest, and the stacking-context lesson from tonight (never add
   `z-0`/any stacking-context-creating class to a section that should let
   the persistent canvas show through) should save real time next pass.
-- `/industries` hasn't had a dedicated design/code-review pass.
+- (`/industries` review: done, see 8.)
 - The `3d-wip` branch is still pushed with the full debugging history,
   in case any of the ruled-out approaches are useful context later.
