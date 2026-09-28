@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress } from "@/lib/scene3d/store";
 import SampleToasts, { type SampleToast } from "@/components/SampleToasts";
 import ChapterHeading from "./ChapterHeading";
 import SampleBadge from "./SampleBadge";
@@ -54,6 +55,7 @@ export default function EmailChapter() {
         pin: true,
         scrub: true,
         onUpdate: (self) => {
+          setChapterProgress("email", self.progress);
           // React state only changes when the toast actually changes —
           // never once per scroll tick.
           const next = self.isActive ? toastFor(self.progress) : null;

@@ -8,11 +8,12 @@
 // react-three-fiber's useFrame (which runs outside React's render cycle)
 // and must never trigger a React re-render of the 2D page.
 
-export type ChapterKey = "hero" | "orchestrator";
+export type ChapterKey = "hero" | "orchestrator" | "email";
 
 const progress: Record<ChapterKey, number> = {
   hero: 0,
   orchestrator: 0,
+  email: 0,
 };
 
 const listeners = new Set<() => void>();

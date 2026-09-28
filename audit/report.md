@@ -259,3 +259,37 @@ it at the exact moment of first pin engagement.
 - `npm run audit` exits 0; new step clicks the `button[aria-pressed="false"]` toggle on /industries and screenshots `industries-<viewport>-medical-{a,b,c}.png` with the same overflow check. No overflow on either tab at 1440px or 390px.
 - `npm run audit:real --pages=/industries` (headless, 60fps idle): desktop cold 0 dropped / max 16.8ms, task 80ms, style 11ms/46, layout 0ms/2. Mobile (4x CPU) cold 1 dropped / max 33.3ms, task 77ms, style 8ms/47, layout 0ms/2. No frames over 50ms.
 - Fixes: inactive toggle blurb contrast (muted/70 was ~4.1:1, now full muted 6.98-7.4:1), focus-visible outline on toggles, `<p>` inside `<button>` replaced with span, aria-controls/role=group on the examples region, Framer wrapped in MotionConfig reducedMotion="user".
+
+## Step 7 — 3D stage 3 (emails: envelope + paper plane) — before [07](runs/07-before-email3d.md), after [08](runs/08-after-email3d.md)
+
+New `EmailScene` (src/components/scene3d/EmailScene.tsx): a glass envelope
+whose flap opens, a paper plane that arcs out across the top of the screen,
+and a gold payment-link ring that returns and pulses. Driven by
+`getProgress("email")`, written by EmailChapter's existing pinned
+ScrollTrigger. Every value is a pure function of progress (no easing state),
+so a scroll jump past the chapter can't strand anything mid-fade; the only
+self-invalidating loop is the payment-link pulse, and only while it is
+visible. On phones the scene is dimmed to 40% because it sits behind the
+heading text. Lite tier (mobile/coarse pointer) drops the point light and
+uses lower-poly geometry.
+
+`/`, headless, real GPU (AC power), same machine state:
+
+| | Desktop cold task ms | Style ms/count | Layout ms/count | Dropped | Mobile cold task ms | Dropped |
+|---|---|---|---|---|---|---|
+| Before | 1216 | 84 / 710 | 38 / 204 | 0 | 1030 | 0 (warm: 1 × 50ms) |
+| After | 1338 | 97 / 709 | 38 / 206 | 0 | 1030 | 0 (warm: 0) |
+
+Desktop main-thread task is about 10% higher, which is at the edge of
+run-to-run noise (baselines repeat within roughly 5–15%); style and layout
+counts are unchanged, so the added cost is script/render work for the extra
+meshes. Mobile is unchanged. No dropped frames in either viewport, cold or
+warm. Bundle: the three.js chunk didn't grow meaningfully (the scene is a
+few KB of our own code on top of the existing lazy chunk).
+
+Caveats, as always: headless can't show real GPU or phone behavior. The
+envelope, plane and ring are drawn on the real GPU in this run, but frame
+pacing here is a 60Hz timer, not a phone's compositor. The scene has only
+been eyeballed in headless screenshots at 1440px and 390px; it needs a look
+on a real phone (dimming level, whether the envelope behind the heading
+reads as a nice accent or as noise).
