@@ -1,0 +1,7 @@
+{
+  "model": "recraft/v4.1/text-to-image",
+  "input": {
+    "prompt": "A single modern smartphone, generic unbranded design, no logos, three-quarter angle view, black glass front and brushed dark-titanium metal frame, screen lit with a soft purple and champagne-gold incoming-call glow (abstract soft glow only, no readable text, no UI icons), plain dark charcoal seamless studio background, soft even studio lighting with a subtle rim light, photoreal, sharp focus throughout, entire phone visible and centered, product photography.",
+    "aspect_ratio": "1:1"
+  }
+}

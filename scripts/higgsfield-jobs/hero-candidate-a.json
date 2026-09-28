@@ -1,0 +1,10 @@
+{
+  "model": "bytedance/seedance-2.5/text-to-video",
+  "input": {
+    "prompt": "Slow-motion macro cinematography: a handful of gold coins tumble and scatter across a dark polished black-violet stone surface, each coin catching a thin champagne-gold rim light and bouncing softly, coins settling toward the edges of the frame while the center stays dark and empty. Shallow depth of field with creamy bokeh, volumetric haze, deep violet shadows, champagne-gold highlights. Locked-off camera with a very slow push-in. No people, no text, no logos, no watermarks. Moody, luxurious, high contrast, dark overall.",
+    "duration": 5,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false
+  }
+}

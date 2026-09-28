@@ -10,7 +10,8 @@
     "build:hero-loops": "node scripts/build-hero-loops.mjs",
     "audit": "node scripts/audit.mjs",
     "audit:real": "node scripts/audit.mjs --real",
-    "check:samples": "node scripts/check-sample-labels.mjs"
+    "check:samples": "node scripts/check-sample-labels.mjs",
+    "hf:generate": "node --env-file=.env.local --import tsx scripts/higgsfield-generate.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -25,6 +26,7 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@higgsfield/client": "^0.2.6",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -33,6 +35,7 @@
     "eslint-config-next": "16.3.6",
     "playwright": "^1.63.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

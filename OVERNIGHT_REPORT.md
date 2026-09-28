@@ -265,7 +265,48 @@ Higgsfield's API docs, but only successful requests count below.
 
 | # | What | Model | Estimated | Actual | Running total |
 |---|---|---|---|---|---|
-| — | _nothing submitted yet; plan and estimates sent for approval_ | | | | $0.00 |
+| 1 | Hero candidate A (coins on dark stone), 5s 720p, no audio | `bytedance/seedance-2.5/text-to-video` | $0.37 (at $0.0738/sec, from Higgsfield's own API blog) | not returned by the API | $0.37 |
+| 2 | Hero candidate B (violet haze, gold particles), 5s 720p, no audio | `bytedance/seedance-2.5/text-to-video` | $0.37 | not returned | $0.74 |
+| 3 | Phone reference image (3/4-angle smartphone, purple/gold call glow) | `recraft/v4.1/text-to-image` | ~$0.05 (unsourced guess; stills are cheaper than video, no published rate found) | not returned | ~$0.79 |
+| — | Photoreal image-to-3D for the phone | — | — | **not attempted — see below** | ~$0.79 |
+
+request_ids: A `b48d3960-034c-4902-bc7c-cdfd22de41c0`, B
+`7d1e4c18-eecf-4edc-90bd-f4c5db262b9a`, reference image
+`51b45acb-1da7-4a01-b25c-5098b74cf971`. No response from any request
+included a cost/price/credit field, so every "Actual" cell above is the
+pre-submission estimate, not a confirmed charge. Several 404
+`model_not_found` guesses before landing on the correct model slugs
+(`flux-pro/kontext/max/text-to-image`, `flux-2/pro/text-to-image`,
+`google/nano-banana/text-to-image`, `bytedance/seedream-4/text-to-image`,
+`black-forest-labs/flux-2/text-to-image`) cost nothing — Higgsfield
+confirms failed requests aren't billed, and the SDK's own README example
+model (`flux-pro/kontext/max/text-to-image`) turned out not to exist on
+this account. The real model list came from `GET
+https://api.higgsfield.ai/models` (undocumented in what I could fetch,
+found by direct API exploration), which also revealed the fix below. The
+Higgsfield MCP connector's `balance` tool reports a separate
+Plus-subscription account (44 credits, unchanged before/after) — it is
+not the pay-per-use API key used for these requests, so it can't confirm
+actual USD spend either.
+
+**Image-to-3D is not available on this API account.** `GET
+https://api.higgsfield.ai/models` returns all 81 models this key can
+call; every one has `output_type` of `video` or `image` — zero `3d`
+entries, and no slug containing "3d", "mesh", or "glb". This isn't a
+wrong-model-id problem (unlike the image models above); the capability
+genuinely isn't present here. I stopped rather than keep guessing.
+`public/images/calls-phone-reference.jpg` (the reference image, 96 KB)
+exists and is a good result — three-quarter angle, purple/gold screen
+glow, dark background, no logo — so the phone task is one step short:
+whoever has an account with 3D access (a different Higgsfield plan/key,
+or e.g. Meshy directly) can run image-to-3D on that file. `.env.local`
+and `scripts/higgsfield-seedance-example.ts` were copied from the
+sibling `cortex-services-review` checkout so this repo can call the API
+at all; `scripts/higgsfield-generate.ts` is the reusable runner (dry-run
+by default, `--go` to actually submit) that both agents and I used.
+
+**Running total: ~$0.79 of the $4.50 cap** (all three estimates, no
+confirmed dollar figures from the API itself).
 
 ## What's still open
 
