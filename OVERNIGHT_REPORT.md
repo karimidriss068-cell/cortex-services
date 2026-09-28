@@ -317,8 +317,20 @@ avoided (and closer to a legible currency reproduction than a
 commercial video should risk). Flagged to the user rather than
 overwritten or silently retried.
 
+| 5 | Hero candidate A retry (dollar bills, heavier motion blur) | `bytedance/seedance-2.5/text-to-video` | $0.37 | **$0 — request failed, not billed** | ~$1.16 (unchanged) |
+
+request_id `991c368e-d727-42e1-a801-bc48ca7ca9b8`. Failed after 5s with
+`"error": "Your credit balance is too low to complete this request.
+Please top up your balance and try again."` No file was produced.
+Per Higgsfield's docs failed requests aren't charged, so this doesn't
+add to the session's dollar total — but it means **the underlying API
+account is out of funds**, a harder stop than the $4.50 session cap:
+no further Higgsfield generation is possible right now regardless of
+budget headroom, until the account is topped up. Stopped here.
+
 **Running total: ~$1.16 of the $4.50 cap** (all estimates, no confirmed
-dollar figures from the API itself).
+dollar figures from the API itself) — **blocked on account balance, not
+the session cap.**
 
 ## What's still open
 
