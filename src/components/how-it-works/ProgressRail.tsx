@@ -22,7 +22,9 @@ export default function ProgressRail({ stages }: { stages: { id: string }[] }) {
       end: "bottom bottom",
       scrub: true,
       onUpdate: (self) => {
-        fill.style.height = `${self.progress * 100}%`;
+        // transform (compositor-only) instead of height (layout-triggering)
+        // — see the "Scroll problem" section of docs/REDESIGN_BRIEF.md.
+        fill.style.transform = `scaleY(${self.progress})`;
         const active = Math.min(stages.length - 1, Math.floor(self.progress * stages.length));
         tickRefs.current.forEach((tick, i) => {
           tick?.classList.toggle("bg-gold", i <= active);
@@ -39,7 +41,11 @@ export default function ProgressRail({ stages }: { stages: { id: string }[] }) {
       aria-hidden="true"
     >
       <div className="relative h-64 w-px bg-border">
-        <div ref={fillRef} className="absolute left-0 top-0 w-px bg-gold" style={{ height: "0%" }} />
+        <div
+          ref={fillRef}
+          className="absolute left-0 top-0 h-full w-px origin-top bg-gold"
+          style={{ transform: "scaleY(0)" }}
+        />
       </div>
       <div className="absolute flex h-64 flex-col justify-between py-0.5">
         {stages.map((stage, i) => (

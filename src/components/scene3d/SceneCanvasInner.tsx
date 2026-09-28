@@ -26,11 +26,18 @@ function ProgressInvalidator() {
 // outright while hidden, matching the "pause when the tab is hidden" rule.
 function VisibilityGate() {
   const set = useThree((state) => state.set);
+  const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
-    const onVisibility = () => set({ frameloop: document.hidden ? "never" : "demand" });
+    const onVisibility = () => {
+      set({ frameloop: document.hidden ? "never" : "demand" });
+      // Progress may have changed while backgrounded (e.g. bfcache restore
+      // after navigating away and back); force one render on return so the
+      // canvas doesn't sit on a stale frame until the next scroll tick.
+      if (!document.hidden) invalidate();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [set]);
+  }, [set, invalidate]);
   return null;
 }
 

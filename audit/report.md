@@ -172,3 +172,84 @@ Per the usual caveat: this is headless, so it shows our own code's
 main-thread cost, not what a real device's GPU/compositor/thermals would
 do — real-device profiling is still worth doing before launch, especially
 for the shader-compile stall above.
+
+## Step 6 — Code review: 3D layer + `/how-it-works` (2026-09-28, AC power)
+
+First code-review pass on the persistent 3D layer (src/lib/scene3d/,
+src/components/scene3d/) and the new `/how-it-works` HUD page. `tsc
+--noEmit` and `eslint src` were clean before and after. Bundle size
+unchanged (three.js chunk still 900.2 KB raw / 237.3 KB gzip, lazy via
+`next/dynamic(ssr:false)`).
+
+Fixed (none perf-regressing, one perf-hardening):
+- `ProgressRail.tsx` animated the fill bar via `style.height`, a
+  layout-triggering property — the brief explicitly calls this out as a
+  common jank cause. Switched to `transform: scaleY()` with
+  `transform-origin: top` (compositor-only). Low real-world impact here
+  (a 1px-wide, out-of-flow, fixed element with no layout siblings) but
+  worth fixing on principle and consistency with the rest of the site.
+- `SceneCanvasInner.tsx`'s `VisibilityGate` set `frameloop` back to
+  `"demand"` on tab-return but never called `invalidate()`, so the canvas
+  could sit on a stale frame after a bfcache restore until the next scroll
+  tick. Added one `invalidate()` call on visibility restore.
+- Dead `instRef` in `HeroCoins.tsx` (assigned, never read) removed.
+- Stale doc comment in `Scene3D.tsx` claiming it's mounted in the root
+  layout (it's homepage-only, deliberately, per the earlier "leaked hero
+  progress onto every page" fix) corrected to match `src/app/page.tsx`.
+- Missing `focus-visible` styles on `Navbar.tsx`'s nav links, logo link and
+  booking CTA (relied on browser-default outline, which doesn't read
+  cleanly against the dark theme) — added themed focus rings.
+
+Verified, not changed: `HeroCoins`/`OrchestratorOrb` only read
+`getProgress()`, never create their own ScrollTrigger/scroll listener;
+`useScrollScene` creates zero tweens/ScrollTriggers under
+`prefers-reduced-motion` (confirmed by `npm run audit`'s reduced-motion
+table: 0 ScrollTriggers/pins on both `/` and `/how-it-works`, desktop and
+mobile); `computeSceneCapability()` disables under reduced-motion and
+no-WebGL, is a real client-only check (the `useEffect`+`useState` instead
+of a lazy initializer is required — a lazy initializer would run the
+WebGL probe during the client's hydration render itself, before it's
+diffed against the server's always-disabled output, producing a
+mismatch); DPR is capped and applied (1.5 desktop / 1.25 mobile, passed
+through to `<Canvas dpr={dpr}>`); disposal of all `new THREE.X()`
+geometries/materials in `HeroCoins`/`OrchestratorOrb` is complete and
+fires via the resources-ref pattern; the `invalidate()`-from-`useFrame`
+pattern in both components is gated on `chapterOpacity`/`solidOpacity`/
+`settling` and stops once a chapter is fully off-screen and finished
+easing — it does not free-run when a chapter's progress is stuck exactly
+at a boundary (opacity is genuinely 0 there by construction); the
+continuous animation while a chapter *is* on screen (orb pulse, coin bob)
+matches the brief's own sanctioned pattern (e.g. the Final CTA's
+"continuous rotation… paused under reduced motion/offscreen").
+
+Frame intervals, before vs. after this review's fixes (headless,
+`--skip-build`, same machine state):
+
+| | / desktop cold dropped | / mobile cold dropped | /how-it-works desktop cold dropped |
+|---|---|---|---|
+| Before this pass | 0 | 2 (max 166.6ms) | not yet built when Step 5 ran |
+| After this pass | 0 | 0 | 1 (max 216.7ms) |
+
+The `/ mobile` cold-dropped-frame count moving from 2 to 0 between the two
+audit runs in this session is very likely run-to-run noise (nothing in
+this pass's fixes touches the hero/orchestrator per-frame cost) rather
+than a real effect of the `ProgressRail`/`VisibilityGate` changes, which
+don't run on `/` at all.
+
+New finding, not fixed: `/how-it-works` desktop cold shows one 217ms
+dropped frame in the first ("connect") stage, with no script/style/layout
+time attributed by the LoAF API — consistent with the same category of
+one-time, cold-only cost already documented in Step 5 for the 3D layer's
+shader compilation (there: 333ms in the emails chapter). Here the more
+likely cause is GSAP ScrollTrigger's pin engaging for the first time
+(inserting a pin-spacer forces a one-time layout/paint), since all seven
+`StageChapter` pins are built on mount but each only pays its
+engage-the-pin cost the first time the user scrolls into it. It appears on
+cold scroll only (not warm), affects one frame out of ~810, and follows
+the same "real, but not chased further this session" precedent set in
+Step 5. Next step if picked up: profile with Chrome DevTools' Performance
+panel (not headless) on the `connect` section's pin boundary specifically,
+and consider whether staggering `ScrollTrigger.create` calls (e.g. via
+`ScrollTrigger.batch` or building each stage's trigger lazily as the
+previous one nears its end) spreads that one-time cost instead of paying
+it at the exact moment of first pin engagement.

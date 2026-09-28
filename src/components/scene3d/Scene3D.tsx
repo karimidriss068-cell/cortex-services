@@ -11,10 +11,15 @@ import { computeSceneCapability, type SceneTier } from "@/lib/scene3d/capabiliti
 const SceneCanvasInner = dynamic(() => import("./SceneCanvasInner"), { ssr: false });
 
 /**
- * Persistent 3D layer for the whole site — mounted once, at the top of
- * <body> in the root layout, so page sections painting after it in DOM
- * order cover it wherever they have their own background. See "3D layer"
- * in docs/REDESIGN_BRIEF.md for the full contract.
+ * Persistent 3D layer, currently mounted once at the top of the homepage
+ * (src/app/page.tsx) rather than the root layout — it was global there
+ * previously, which leaked the homepage's "hero visible" default progress
+ * onto every other page. Only homepage chapters write to the progress
+ * store it reads (src/lib/scene3d/store.ts), so it stays scoped there
+ * until other pages' chapters (e.g. /how-it-works, /industries per the
+ * brief) get their own progress keys. Mounted first in DOM so later,
+ * opaquely-backed sections paint over it. See "3D layer" in
+ * docs/REDESIGN_BRIEF.md for the full contract.
  */
 export default function Scene3D() {
   const [capability, setCapability] = useState<{ tier: SceneTier; dpr: number } | null>(null);

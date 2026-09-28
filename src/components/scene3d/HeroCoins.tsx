@@ -139,7 +139,6 @@ export default function HeroCoins({ tier }: { tier: SceneTier }) {
   const groupRef = useRef<THREE.Group>(null);
   const coinsGroupRef = useRef<THREE.Group>(null);
   const sheetsGroupRef = useRef<THREE.Group>(null);
-  const instRef = useRef<THREE.InstancedMesh>(null);
   const resourcesRef = useRef<Resources | null>(null);
   resourcesRef.current ??= buildResources(tier);
   const res = resourcesRef.current;
@@ -155,7 +154,6 @@ export default function HeroCoins({ tier }: { tier: SceneTier }) {
   // culling: an InstancedMesh's aggregate bounding sphere can otherwise
   // get cached from whichever matrices existed at the first computation.
   const setCoinRef = (mesh: THREE.InstancedMesh | null) => {
-    instRef.current = mesh;
     if (!mesh) return;
     mesh.frustumCulled = false;
     res.coinLayout.forEach((coin, i) => {
