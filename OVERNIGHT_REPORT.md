@@ -332,6 +332,39 @@ budget headroom, until the account is topped up. Stopped here.
 dollar figures from the API itself) — **blocked on account balance, not
 the session cap.**
 
+### 12. Hero video promoted: candidate B is now live
+
+Decision made (no further Higgsfield spend): `hero-candidate-b.mp4`
+(violet haze, drifting gold particles) replaced
+`public/videos/hero-background.mp4`, and `npm run build:hero-loops`
+regenerated `hero-loop-{crossfade,boomerang}.{mp4,webm}` and
+`hero-poster.jpg` from it.
+
+Verified, not just assumed:
+- `ffprobe` on every regenerated file (all valid h264/vp9, expected
+  durations: crossfade 4.04s, boomerang 10.04s).
+- Extracted and looked at frames from both mp4 variants — both show the
+  new violet-haze content.
+- Looked at `hero-poster.jpg` — matches candidate B.
+- Headless, on the actual built site (not just the raw files): loaded `/`,
+  read the live `<video>` element's `currentSrc`/`readyState`/`currentTime`
+  to confirm it's genuinely playing (not stalled on frame 0), and
+  screenshotted the rendered hero — both come from `hero-loop-crossfade.webm`
+  as expected (`HERO_VIDEO_LOOP` defaults to `"crossfade"`).
+- Repeated the same live-site check with `HERO_VIDEO_LOOP` temporarily
+  flipped to `"boomerang"`, confirmed `hero-loop-boomerang.webm` plays
+  correctly too, then reverted the constant (`git diff` on it is clean).
+- Full `npm run audit`: exit 0, no FAIL rows, after the swap.
+
+**Cleanup:** `hero-candidate-a.mp4` (coins) and `hero-candidate-a-new.mp4`
+(dollar bills, rejected) are removed from `public/` and copied to
+`archive/hero-video-candidates/` (outside `public/`, so not shipped, with
+its own README). The pre-existing original source clip that was at
+`hero-background.mp4` before this swap is archived there too, as
+`hero-background-original-source.mp4`. `hero-candidate-b.mp4` is left in
+`public/videos/` as-is per the instructions — it's now byte-identical to
+`hero-background.mp4`, redundant but harmless.
+
 ## What's still open
 
 - The ~233ms hero stall (step 2) and the two shader/pin-related dropped
