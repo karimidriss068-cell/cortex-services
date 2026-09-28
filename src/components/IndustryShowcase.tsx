@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import FadeIn from "./FadeIn";
+import WordReveal from "./WordReveal";
 
 type Audience = "contractors" | "medical";
 
@@ -73,8 +74,8 @@ export default function IndustryShowcase() {
     <section id="industries" className="px-6 py-24">
       <div className="mx-auto max-w-6xl">
         <FadeIn className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Built for businesses that do the work and wait to get paid.
+          <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
+            <WordReveal text="Built for businesses that do the work and wait to get paid" />
           </h2>
           <p className="mt-4 text-muted">
             Whether you&apos;re running crews or running a practice, Kortex
@@ -111,7 +112,7 @@ export default function IndustryShowcase() {
                 transition={{ duration: 0.35, delay: index * 0.05 }}
                 className="rounded-2xl border border-border bg-surface p-6"
               >
-                <p className="text-sm font-semibold text-accent-secondary">
+                <p className="text-sm font-semibold text-accent">
                   {example.trade}
                 </p>
                 <p className="mt-3 text-foreground">{example.scenario}</p>

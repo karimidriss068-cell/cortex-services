@@ -1,4 +1,5 @@
 import FadeIn from "./FadeIn";
+import WordReveal from "./WordReveal";
 
 const STEPS = [
   {
@@ -23,8 +24,8 @@ export default function HowItWorks() {
     <section id="how-it-works" className="px-6 py-24">
       <div className="mx-auto max-w-6xl">
         <FadeIn className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            How Kortex Recover works
+          <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
+            <WordReveal text="How Kortex Recover works" />
           </h2>
           <p className="mt-4 text-muted">
             No new software to learn, no awkward phone calls to make.
@@ -35,10 +36,10 @@ export default function HowItWorks() {
           {STEPS.map((step, index) => (
             <FadeIn key={step.title} delay={index * 0.1}>
               <div className="rounded-2xl border border-border bg-surface p-6">
-                <span className="text-sm font-mono text-accent">
+                <span className="font-mono text-sm text-gold">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
+                <h3 className="mt-4 font-serif text-lg">{step.title}</h3>
                 <p className="mt-2 text-sm text-muted">{step.description}</p>
               </div>
             </FadeIn>

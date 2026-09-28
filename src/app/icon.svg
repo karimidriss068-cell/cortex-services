@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176">
+  <defs>
+    <linearGradient id="kortex-badge" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#5b21b6" />
+    </linearGradient>
+  </defs>
+  <rect width="176" height="176" rx="44" fill="url(#kortex-badge)" />
+  <rect x="1" y="1" width="174" height="174" rx="43" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+  <rect x="64" y="58" width="12" height="60" rx="6" fill="#ffffff" />
+  <path d="M76 90 L108 58 L108 74 L88 90 Z" fill="#ffffff" fill-opacity="0.55" />
+  <path d="M76 90 L108 118 L108 102 L88 90 Z" fill="#ffffff" />
+</svg>

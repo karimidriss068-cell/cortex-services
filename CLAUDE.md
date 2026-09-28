@@ -19,26 +19,66 @@ The industry-specific pitch lives in the toggle section
 ([src/components/IndustryShowcase.tsx](src/components/IndustryShowcase.tsx)),
 which swaps in trade-specific scenarios for each audience.
 
+## Design
+
+Luxury dark-purple theme: near-black purple background, violet/amethyst
+accents, a champagne-gold accent reserved for key numbers, thin
+low-opacity borders, generous spacing. Playfair Display (serif) for
+headings, Geist Sans for body copy — see theme tokens in
+[src/app/globals.css](src/app/globals.css) and fonts in
+[src/app/layout.tsx](src/app/layout.tsx).
+
+The logo is a gradient glass-badge "K" monogram
+([src/components/LogoMark.tsx](src/components/LogoMark.tsx)) with two
+lockups built on top of it: a compact horizontal wordmark for the navbar
+([src/components/Logo.tsx](src/components/Logo.tsx)) and the full stacked
+lockup with the "AI Invoice Recovery" subtitle for the footer
+([src/components/BrandLockup.tsx](src/components/BrandLockup.tsx)). The
+badge mark is also the favicon ([src/app/icon.svg](src/app/icon.svg)).
+
+## Conversion
+
+Every section pushes toward booking a call. The booking link is a single
+constant — [src/lib/constants.ts](src/lib/constants.ts) `BOOKING_URL` — used
+by the sticky navbar CTA, the hero CTA, and the final CTA. Update it once
+there to point at the real scheduling link.
+
+## Motion
+
+- [src/components/WordReveal.tsx](src/components/WordReveal.tsx) — headline
+  and section-heading text animates in word by word (on mount for the hero,
+  on scroll for section headings).
+- [src/components/StatCounter.tsx](src/components/StatCounter.tsx) — numbers
+  count up when scrolled into view.
+- [src/components/Parallax.tsx](src/components/Parallax.tsx) — subtle
+  parallax on decorative background glows.
+- [src/components/FadeIn.tsx](src/components/FadeIn.tsx) — shared
+  scroll-triggered fade/slide wrapper.
+- All of the above respect `prefers-reduced-motion` via Framer Motion's
+  `useReducedMotion`.
+
+## Hero
+
+[src/components/Hero.tsx](src/components/Hero.tsx) has a full-screen
+background video slot (drop `hero-background.mp4` / `hero-poster.jpg` into
+`public/videos/`, see the README there) with a dark purple overlay for
+readability. Until a real video exists,
+[src/components/HeroBackdrop.tsx](src/components/HeroBackdrop.tsx) renders a
+code-based fallback: floating bills/coins and ticking dollar amounts.
+
 ## Tech stack
 
 - Next.js (App Router) + TypeScript
 - Tailwind CSS v4 (theme tokens in [src/app/globals.css](src/app/globals.css))
-- Framer Motion for scroll-triggered animations (see
-  [src/components/FadeIn.tsx](src/components/FadeIn.tsx) for the shared
-  wrapper)
+- Framer Motion for scroll animations, word reveals, count-ups, and parallax
 
 ## Structure
 
-- [src/app/page.tsx](src/app/page.tsx) — composes all landing page sections
-- [src/components/Hero.tsx](src/components/Hero.tsx) — hero with a
-  background video placeholder (drop `hero-background.mp4` into
-  `public/videos/`, see the README there)
-- [src/components/IndustryShowcase.tsx](src/components/IndustryShowcase.tsx) —
-  contractors vs. medical businesses toggle
-- [src/components/HowItWorks.tsx](src/components/HowItWorks.tsx),
-  [src/components/Results.tsx](src/components/Results.tsx),
-  [src/components/FinalCta.tsx](src/components/FinalCta.tsx) — supporting
-  sections
+Homepage is intentionally short — [src/app/page.tsx](src/app/page.tsx)
+composes exactly: Hero, Stats, How It Works, Industry toggle, Final CTA.
+Don't add more homepage sections without discussing scope first.
 
-Copy, stats, and example scenarios throughout the site are placeholder
-content meant to be refined with real numbers and testimonials.
+Stats in [src/components/Stats.tsx](src/components/Stats.tsx) are explicitly
+marked PLACEHOLDER with a `TODO` comment on each — replace with sourced
+figures before launch, and don't present them as real claims in the
+meantime.

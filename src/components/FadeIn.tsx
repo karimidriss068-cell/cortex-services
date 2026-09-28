@@ -1,12 +1,7 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 import type { ReactNode } from "react";
-
-const variants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0 },
-};
 
 export default function FadeIn({
   children,
@@ -17,13 +12,20 @@ export default function FadeIn({
   delay?: number;
   className?: string;
 }) {
+  const reduceMotion = useReducedMotion();
+
+  const variants: Variants = {
+    hidden: { opacity: 0, y: reduceMotion ? 0 : 24 },
+    visible: { opacity: 1, y: 0 },
+  };
+
   return (
     <motion.div
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.3 }}
       variants={variants}
-      transition={{ duration: 0.6, delay, ease: "easeOut" }}
+      transition={{ duration: reduceMotion ? 0.01 : 0.6, delay, ease: "easeOut" }}
       className={className}
     >
       {children}

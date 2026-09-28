@@ -1,8 +1,8 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import IndustryShowcase from "@/components/IndustryShowcase";
+import Stats from "@/components/Stats";
 import HowItWorks from "@/components/HowItWorks";
-import Results from "@/components/Results";
+import IndustryShowcase from "@/components/IndustryShowcase";
 import FinalCta from "@/components/FinalCta";
 import Footer from "@/components/Footer";
 
@@ -12,9 +12,9 @@ export default function Home() {
       <Navbar />
       <main className="flex-1">
         <Hero />
-        <IndustryShowcase />
+        <Stats />
         <HowItWorks />
-        <Results />
+        <IndustryShowcase />
         <FinalCta />
       </main>
       <Footer />
