@@ -284,8 +284,8 @@ Desktop main-thread task is about 10% higher, which is at the edge of
 run-to-run noise (baselines repeat within roughly 5–15%); style and layout
 counts are unchanged, so the added cost is script/render work for the extra
 meshes. Mobile is unchanged. No dropped frames in either viewport, cold or
-warm. Bundle: the three.js chunk didn't grow meaningfully (the scene is a
-few KB of our own code on top of the existing lazy chunk).
+warm. Bundle: the lazy three.js chunk went from 900.2 KB raw / 237.2 KB gzip to
+903.1 KB / 238.1 KB (+2.9 KB raw, +0.9 KB gzip).
 
 Caveats, as always: headless can't show real GPU or phone behavior. The
 envelope, plane and ring are drawn on the real GPU in this run, but frame
