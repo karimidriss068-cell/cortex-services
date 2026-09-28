@@ -40,5 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# audit screenshots are regenerated every run; keep only the written reports
+# audit screenshots and the default (uncurated) report are regenerated
+# every run; only audit/report.md and audit/runs/ are kept on purpose
 /audit/screenshots/
+/audit/latest.md
