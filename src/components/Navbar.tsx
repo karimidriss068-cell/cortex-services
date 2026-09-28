@@ -3,7 +3,7 @@ import Logo from "./Logo";
 import { BOOKING_URL } from "@/lib/constants";
 
 const LINKS = [
-  { href: "/#how-it-works", label: "How It Works" },
+  { href: "/how-it-works", label: "How It Works" },
   { href: "/#recovery", label: "Results" },
   { href: "/industries", label: "Industries" },
 ];

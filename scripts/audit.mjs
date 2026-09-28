@@ -51,7 +51,7 @@ const JANK_THRESHOLD_MS = 50;
 const SCREENSHOT_STEPS = Array.from({ length: 13 }, (_, i) => i / 12);
 
 // Extend as new pages are added during the redesign.
-const DEFAULT_PAGES = ["/", "/industries", "/book"];
+const DEFAULT_PAGES = ["/", "/how-it-works", "/industries", "/book"];
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
