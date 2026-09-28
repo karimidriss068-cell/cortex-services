@@ -36,7 +36,7 @@ export default function FinalCta() {
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-muted">
           Tell us about your outstanding invoices and we&apos;ll show you
-          exactly how much Kortex Recover could get back for your business.
+          what Kortex Recover could get back for your business.
         </p>
         <Link
           href={BOOKING_URL}

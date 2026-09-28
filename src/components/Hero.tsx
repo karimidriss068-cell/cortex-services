@@ -165,7 +165,7 @@ export default function Hero() {
         <p ref={subRef} className="mx-auto mt-6 max-w-2xl text-lg text-muted">
           Kortex Recover uses AI to follow up, negotiate, and collect on
           overdue invoices automatically — so contractors and medical
-          practices get paid faster, without the awkward calls.
+          practices can recover what they&apos;re owed, without the awkward calls.
         </p>
 
         <div

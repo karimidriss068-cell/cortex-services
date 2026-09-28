@@ -106,6 +106,10 @@ const TABS: {
 
 export default function IndustryShowcase() {
   const [active, setActive] = useState<Audience>("contractors");
+  // Which audience's grid *layout* is on screen. It trails `active` and only
+  // catches up when the old cards have finished fading out, so the column
+  // count never changes under cards that are still visible.
+  const [layoutAudience, setLayoutAudience] = useState<Audience>("contractors");
   const introRef = useRef<HTMLDivElement>(null);
 
   // Intro + audience toggle reveal on scroll-in. The example grid below is
@@ -202,11 +206,11 @@ export default function IndustryShowcase() {
           id="industry-examples"
           role="group"
           className={`mt-14 grid gap-6 sm:grid-cols-2 ${
-            EXAMPLES[active].length === 3 ? "lg:grid-cols-3" : "mx-auto max-w-4xl"
+            EXAMPLES[layoutAudience].length === 3 ? "lg:grid-cols-3" : "mx-auto max-w-4xl"
           }`}
           aria-label={`${activeTab.label} examples`}
         >
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" onExitComplete={() => setLayoutAudience(active)}>
             {EXAMPLES[active].map((example, index) => (
               <motion.div
                 key={`${active}-${example.trade}`}

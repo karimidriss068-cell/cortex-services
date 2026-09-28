@@ -239,6 +239,24 @@ counts), it ran at 1440px only, and it can't judge whether a badge is placed
 sensibly — e.g. the email body's `$6,700` has no badge of its own, it relies
 on the SAMPLE badges on the invoice card and toasts beside it.
 
+### 11. Copy tweaks and the tab-reflow fix
+
+- **Hero sub-line and site meta description:** "get paid faster" →
+  "recover what they're owed, without the awkward calls" (Hero.tsx,
+  layout.tsx). Resolves item 4 of the copy-scan list in section 10.
+- **FinalCta:** dropped "exactly" — "we'll show you what Kortex Recover could
+  get back for your business." Resolves item 5.
+- **`/industries` tab switch:** the grid's column layout now trails the
+  active tab and only updates when the old cards finish fading out
+  (`layoutAudience` state, set from `AnimatePresence onExitComplete`).
+  Verified headless by sampling every 40ms during a switch in both
+  directions: the column count flips when the outgoing cards are at 1–2%
+  opacity, and the new cards fade in afterward. Resolves the leftover noted
+  in section 8.
+- Items 1–3 and 6–8 of the section 10 list (the industry-card outcome
+  figures, the placeholder stats, `/book`'s "free" wording) are still open
+  and untouched, as instructed. No 3D files were touched in this pass.
+
 ## What's still open
 
 - The ~233ms hero stall (step 2) and the two shader/pin-related dropped
