@@ -1,79 +1,90 @@
-# Audit report
+# Scroll performance log
 
-Generated: 2026-09-28T13:53:22.588Z
+Curated before/after record for the redesign. Each measurement links to its
+raw run in [runs/](runs/). All runs use `npm run audit:real`: headless
+Chromium (new headless mode, real Metal GPU — not SwiftShader), autoplay
+allowed with the hero video verified playing, a constant-speed scroll
+gesture synthesized through CDP (so it goes through Lenis), and frame
+intervals measured with `requestAnimationFrame`. Desktop is 1440×900
+mouse-wheel at 1200px/s; mobile is 390×844 touch at 900px/s with 4× CPU
+throttling. "Dropped" = frames longer than 1.5× the median refresh interval.
+Cold = first scroll after load; warm = scrolling back up.
 
-Mode: **real** — headless (new headless mode) Chromium 153.0.8010.12, autoplay allowed, steady synthesized scroll (desktop: mouse wheel @ 1200px/s; mobile: touch @ 900px/s with 4x CPU throttling). Host: Apple M5, darwin 25.3.0.
+## What these numbers can and cannot tell us
 
-Columns: frame intervals measured with requestAnimationFrame during the scroll. "Dropped" = frames longer than 1.5x the median (the display refresh interval). Cold = first scroll after load; warm = scrolling back up the same page.
+**Can:** show main-thread cost from our own animation code while the page
+scrolls: script, style, layout and paint work per frame from
+GSAP/ScrollTrigger, Lenis and React, with Long Animation Frame (LoAF)
+entries naming the scripts behind slow frames. Before/after comparisons of
+the same page on the same machine state are meaningful.
 
-Machine state: on battery, Low Power Mode **ON**. Idle frame interval before scrolling: 33.3ms (~30fps).
+**Cannot:** show what a visitor actually sees. Headless has no display, so
+frames are paced by Chromium's internal 60Hz timer, not the monitor's vsync
+(no 120Hz ProMotion). Compositor/GPU presentation stalls are mostly
+invisible to `requestAnimationFrame`. CPU throttling approximates a phone's
+main thread but not its GPU, thermals or Safari engine, and iOS Safari is
+untested. Host power state also leaks in: see the 30fps note under Step 1.
+A clean result here means "our code isn't the bottleneck", not "smooth on
+every device". Confirming the latter needs a real-device check.
 
-> **Warning — frame rate is capped at ~30fps on this run.** An idle page should tick at 60fps or faster; this one doesn't even before scrolling starts. macOS Low Power Mode is on, which caps frame delivery system-wide (no Chromium flag lifts it). Every frame below is quantized to that interval, so small hitches are hidden and "dropped" counts are understated. Re-run on AC power with Low Power Mode off before trusting these numbers.
+## Step 1 — Baseline (2026-09-28, AC power) — [runs/01-baseline.md](runs/01-baseline.md)
 
-### What this measurement can and cannot tell us
+The earlier 30fps cap is gone. The Mac is on AC power, and the idle frame
+interval before scrolling is **16.7ms (60fps)**; the previous run (on
+battery) idled at 33.3ms. Note: `pmset` still reports the `lowpowermode`
+flag as 1. On AC power macOS doesn't throttle frame delivery, so the flag
+no longer matters here, but the report prints it for the record.
 
-**Can:** main-thread frame cost while the page actually scrolls — script, style, layout and paint work done per frame by GSAP/ScrollTrigger/Lenis and React, measured by requestAnimationFrame intervals, with Long Animation Frame entries naming the scripts behind slow frames. It runs on the real GPU (the renderer string below should say Metal, not SwiftShader), with the hero video genuinely decoding and playing, and with a constant-speed scroll gesture that goes through Chromium's real input pipeline and Lenis. So regressions in our own animation code (per-frame repaints, layout thrash, React re-renders during scroll, expensive pins) show up here, and before/after comparisons of the same page on the same machine state are meaningful.
+| Page @ viewport | Pass | Frames | Median | p95 | p99 | Max | Dropped | >50ms |
+|---|---|---|---|---|---|---|---|---|
+| `/` desktop | cold | 248 | 16.7 | 16.7 | 16.8 | 16.8 | 0 | 0 |
+| `/` desktop | warm | 246 | 16.7 | 16.7 | 16.8 | 16.8 | 0 | 0 |
+| `/` mobile | cold | 393 | 16.7 | 16.7 | 16.8 | 33.3 | 1 (hero) | 0 |
+| `/` mobile | warm | 392 | 16.7 | 16.7 | 16.8 | 16.8 | 0 | 0 |
+| `/book` desktop | cold/warm | 27/25 | 16.6/16.7 | 16.8/16.7 | — | 16.8 | 0 | 0 |
+| `/book` mobile | cold/warm | 29/25 | 16.7 | 16.7 | — | 16.8 | 0 | 0 |
 
-**Cannot:** it is not what a visitor sees on screen. Headless has no real display, so frames are paced by Chromium's internal timer rather than the monitor's vsync (no 120Hz ProMotion, no display-link hitches), and nothing is presented to a window server. Compositor-thread and GPU presentation stalls (e.g. a video frame or large blurred layer missing its present deadline) are largely invisible to requestAnimationFrame. CPU throttling approximates a slower phone's main thread but not its GPU, thermals or Safari's engine — iOS Safari is untested. And host power state leaks in: macOS Low Power Mode caps even headless frame delivery at 30fps. Treat a clean result here as "our code isn't the bottleneck", not "it's smooth on every device"; confirming the latter still needs a real-device check (Chrome DevTools Performance panel on a phone, or Safari Web Inspector).
+`/book` fits in one screen at both widths, so its frames are idle frames.
 
-## /
+The replaced run (Low Power Mode on battery, capped at 30fps) had `/`
+desktop cold at median 33.3ms, max 233.2ms, 1 frame over 50ms. Those
+numbers are superseded and kept only in git history.
 
-### desktop (1440px)
+## Step 2 — The ~233ms first-scroll frame at the top of the hero
 
-GPU renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. Hero video: playing (`hero-loop-crossfade.webm`, t=2.9s at start).
+**Result: reproduced once, then never again. Cause not identified. No fix
+applied.**
 
-| Pass | Frames | Median ms | p95 | p99 | Max | Dropped | >50ms |
-|---|---|---|---|---|---|---|---|
-| cold (down) | 120 | 33.3 | 33.4 | 33.4 | 233.2 | 1 (0.8%) | 1 |
-| warm (up) | 125 | 33.3 | 33.4 | 33.4 | 33.5 | 0 (0.0%) | 0 |
+What was tried (a throwaway repro script: headless, same launch flags as
+the audit, fresh browser context per load, first scroll gesture of 900px
+from the top):
 
-**cold (down)** — scrolled to 4361/4369px, hero video kept playing during the pass.
-- Dropped frames by section on screen: section 1 (worst 233ms)
-- Frames over 50ms: 233ms @ y=259 (section)
-- Long animation frames (>50ms, LoAF API): 1; ~0ms of them in style/layout. Top script time: none attributed
+| Setup | Loads | Frames > 25ms |
+|---|---|---|
+| Scroll 2.5s after `networkidle` (audit timing), desktop | 10 | 0 |
+| Scroll 300ms after `networkidle`, desktop, first batch | 6 | **2 loads**: 633ms + 167ms, and 150ms, at y≈285–293 |
+| Scroll 1.0s / 1.6s after `networkidle`, desktop | 12 | 0 |
+| Mobile (4× throttle), scroll at 1.0s / 2.5s | 12 | one 33ms frame each time (a single dropped frame, not a stall) |
+| Fresh browser *process* per load, scroll at 300ms, with each suspect disabled in turn: none / headline blur / hero video / particle canvas | 24 | 0 |
+| Original 300ms setup repeated, 4 batches | 16 | 0 |
+| Same, with a Chrome performance trace recording | 9 | 0 |
 
-**warm (up)** — scrolled to 8/4369px, hero video kept playing during the pass.
-- No dropped frames.
+What the one reproduction showed: the slow frames were in the same place
+as the original 233ms frame (y≈260–290, top of the hero), and only in the
+first two loads after the server and browser started. LoAF attributed
+**no script time and no style/layout time** to them. The whole frame was
+spent before rendering even began, in work that wasn't our JavaScript. So
+it wasn't GSAP, ScrollTrigger, Lenis, the canvas loop or a React render.
+That fits a host- or browser-level stall (process start-up,
+GPU/decoder initialization, or the OS descheduling the renderer on a
+machine that had just been plugged in at 10% battery). But the evidence
+isn't strong enough to pick one, and turning off each page-level suspect
+(blur, video, canvas) didn't change anything, because the baseline itself
+stopped reproducing.
 
-### mobile (390px) — touch, 4x CPU throttle
+I didn't ship a speculative fix. If it shows up again in a later audit run,
+the report will now carry the LoAF details for it.
 
-GPU renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. Hero video: playing (`hero-loop-crossfade.webm`, t=3.4s at start).
+## Step 3 — Scroll fixes
 
-| Pass | Frames | Median ms | p95 | p99 | Max | Dropped | >50ms |
-|---|---|---|---|---|---|---|---|
-| cold (down) | 198 | 33.3 | 33.4 | 33.4 | 33.5 | 0 (0.0%) | 0 |
-| warm (up) | 197 | 33.3 | 33.4 | 33.5 | 33.5 | 0 (0.0%) | 0 |
-
-**cold (down)** — scrolled to 5372/5372px, hero video kept playing during the pass.
-- No dropped frames.
-
-**warm (up)** — scrolled to 0/5372px, hero video kept playing during the pass.
-- No dropped frames.
-
-## /book
-
-### desktop (1440px)
-
-GPU renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. Hero video: none on this page.
-
-| Pass | Frames | Median ms | p95 | p99 | Max | Dropped | >50ms |
-|---|---|---|---|---|---|---|---|
-| cold (down) | 15 | 33.3 | 33.4 | 33.4 | 33.4 | 0 (0.0%) | 0 |
-| warm (up) | 14 | 33.3 | 33.4 | 33.4 | 33.4 | 0 (0.0%) | 0 |
-
-**cold (down)** — page doesn't scroll at this viewport (fits in one screen); frame times are idle frames.
-
-**warm (up)** — page doesn't scroll at this viewport (fits in one screen); frame times are idle frames.
-
-### mobile (390px) — touch, 4x CPU throttle
-
-GPU renderer: `ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`. Hero video: none on this page.
-
-| Pass | Frames | Median ms | p95 | p99 | Max | Dropped | >50ms |
-|---|---|---|---|---|---|---|---|
-| cold (down) | 15 | 33.3 | 33.4 | 33.4 | 33.4 | 0 (0.0%) | 0 |
-| warm (up) | 13 | 33.3 | 33.4 | 33.4 | 33.4 | 0 (0.0%) | 0 |
-
-**cold (down)** — page doesn't scroll at this viewport (fits in one screen); frame times are idle frames.
-
-**warm (up)** — page doesn't scroll at this viewport (fits in one screen); frame times are idle frames.
+_(below)_

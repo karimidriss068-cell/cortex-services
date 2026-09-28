@@ -27,7 +27,9 @@
 //                        throttling to approximate a phone. The report
 //                        explains what this can and cannot tell us.
 //
-// Options: --out=path (default audit/report.md), --skip-build,
+// Options: --out=path (default audit/latest.md; audit/report.md is the
+//          curated before/after log, raw runs are kept in audit/runs/),
+//          --skip-build,
 //          --pages=/,/book, --headed (manual use only)
 //
 // The browser and the `next start` server are always shut down when the
@@ -62,7 +64,7 @@ const option = (name) => {
 const REAL = flag("real");
 const HEADED = flag("headed");
 const SKIP_BUILD = flag("skip-build");
-const OUT_PATH = option("out") ?? "audit/report.md";
+const OUT_PATH = option("out") ?? "audit/latest.md";
 const PAGES = option("pages")?.split(",") ?? DEFAULT_PAGES;
 
 // Real-mode scroll settings.
