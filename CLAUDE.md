@@ -38,10 +38,14 @@ badge mark is also the favicon ([src/app/icon.svg](src/app/icon.svg)).
 
 ## Conversion
 
-Every section pushes toward booking a call. The booking link is a single
-constant — [src/lib/constants.ts](src/lib/constants.ts) `BOOKING_URL` — used
-by the sticky navbar CTA, the hero CTA, and the final CTA. Update it once
-there to point at the real scheduling link.
+Every section pushes toward booking a call. `BOOKING_URL` in
+[src/lib/constants.ts](src/lib/constants.ts) is an internal route
+(`/book`) used by the sticky navbar CTA, the hero CTA, the final CTA, and
+the footer. The booking page itself
+([src/app/book/page.tsx](src/app/book/page.tsx)) embeds a Cal.com scheduler
+([src/components/BookingWidget.tsx](src/components/BookingWidget.tsx)),
+themed to match the site, pointed at the `CAL_LINK` constant — set that
+once you create a Cal.com account and event type.
 
 ## Motion
 

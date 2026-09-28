@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Link from "next/link";
 import HeroBackdrop from "./HeroBackdrop";
 import WordReveal from "./WordReveal";
 import { BOOKING_URL } from "@/lib/constants";
@@ -68,14 +69,12 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 1.05 }}
           className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
         >
-          <a
+          <Link
             href={BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             className="w-full rounded-full bg-accent px-8 py-3 text-sm font-semibold text-background shadow-[0_0_30px_rgba(155,108,240,0.35)] transition-opacity hover:opacity-90 sm:w-auto"
           >
             Book a Call
-          </a>
+          </Link>
           <a
             href="#how-it-works"
             className="w-full rounded-full border border-border px-8 py-3 text-sm font-semibold text-foreground transition-colors hover:border-accent sm:w-auto"

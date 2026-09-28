@@ -1,3 +1,4 @@
+import Link from "next/link";
 import FadeIn from "./FadeIn";
 import Parallax from "./Parallax";
 import WordReveal from "./WordReveal";
@@ -18,14 +19,12 @@ export default function FinalCta() {
           Tell us about your outstanding invoices and we&apos;ll show you
           exactly how much Kortex Recover could get back for your business.
         </p>
-        <a
+        <Link
           href={BOOKING_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           className="mt-8 inline-block rounded-full bg-accent px-8 py-3 text-sm font-semibold text-background shadow-[0_0_30px_rgba(155,108,240,0.35)] transition-opacity hover:opacity-90"
         >
           Book a Call
-        </a>
+        </Link>
       </FadeIn>
     </section>
   );

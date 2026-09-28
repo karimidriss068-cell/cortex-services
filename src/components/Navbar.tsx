@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Logo from "./Logo";
 import { BOOKING_URL } from "@/lib/constants";
 
@@ -27,14 +28,12 @@ export default function Navbar() {
           ))}
         </div>
 
-        <a
+        <Link
           href={BOOKING_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-background transition-opacity hover:opacity-90 sm:px-5"
         >
           Book a Call
-        </a>
+        </Link>
       </nav>
     </header>
   );
