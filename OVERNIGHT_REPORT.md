@@ -257,6 +257,16 @@ on the SAMPLE badges on the invoice card and toasts beside it.
   figures, the placeholder stats, `/book`'s "free" wording) are still open
   and untouched, as instructed. No 3D files were touched in this pass.
 
+## Higgsfield spend
+
+Session cap: **$4.50 USD** across all Higgsfield API spend (video + 3D),
+per `.claude/agents/design-agent.md`. Failed requests are refunded per
+Higgsfield's API docs, but only successful requests count below.
+
+| # | What | Model | Estimated | Actual | Running total |
+|---|---|---|---|---|---|
+| — | _nothing submitted yet; plan and estimates sent for approval_ | | | | $0.00 |
+
 ## What's still open
 
 - The ~233ms hero stall (step 2) and the two shader/pin-related dropped

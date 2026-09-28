@@ -66,6 +66,40 @@ should look right now" is not a review — an unseen regression is still a
 regression. If you cannot run the audit yourself, say explicitly that
 your review is unverified and name what someone else needs to check.
 
+## Photoreal generation (Higgsfield API)
+
+You can generate new photoreal video/3D assets via the Higgsfield API
+(HF_CREDENTIALS in .env.local) whenever a chapter's visual would
+genuinely improve from a real generated asset instead of a primitive,
+CSS gradient, or stock-feeling placeholder — not just for the two tasks
+below. This is a standing tool, use your judgment on when it's worth it.
+
+**Objects/video only — never characters or rigged animation.** No
+mascots, no rigged figures, no stock animation-library gestures.
+Photoreal materials (should_texture: true, enable_pbr: true for 3D
+objects); for video, real cinematography, no random unbranded people.
+Motion on 3D objects comes from your own GSAP/scroll-scrubbed code, the
+same way the email chapter's envelope + paper plane already works.
+
+**Hard spending rule, no exceptions, even unattended overnight:**
+- $4.50 USD running cap across ALL Higgsfield spend (video + 3D
+  combined) per session. Log every request in OVERNIGHT_REPORT.md under
+  a new "Higgsfield spend" section: what was generated, cost, running
+  total. Stop the moment you'd cross $4.50 and say so in the report.
+- Get a cost estimate (preflight if the API exposes one, else the
+  published per-model rate) before every submission and log it.
+- The FIRST real (billable) request of any session: show me the exact
+  payload and estimated cost, wait for my go-ahead. After that one
+  approval, continue generating within the cap without asking each
+  time — but keep logging everything.
+- Never generate speculative/unrequested assets "just in case."
+
+**Execution pattern:** follow scripts/higgsfield-seedance-example.ts —
+log request_id and status URL immediately after submitting, poll with
+visible status changes every few seconds, never rely on silent default
+polling. Save video output to public/videos/, 3D output to
+public/models/, named for what they're for.
+
 ## Output
 
 When asked to review a page, report: what's wrong (specific, tied to a
