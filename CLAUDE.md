@@ -1,5 +1,12 @@
 # Kortex Recover
 
+**A redesign is in progress on the `overnight-redesign` branch. Every
+session and agent working in this repo must read
+[docs/REDESIGN_BRIEF.md](docs/REDESIGN_BRIEF.md) first** — it's the
+current source of truth for scope, page structure, and rules (sample-data
+labeling, pricing claims, reduced motion, mobile width) and supersedes
+anything below that conflicts with it.
+
 Marketing website for **Kortex Recover** (brand spelled "Kortex" with a K,
 always), an AI-powered tool that chases down overdue invoices on a
 business's behalf — automated reminders, tone escalation, and payment-plan
