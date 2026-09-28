@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import type { SceneTier } from "@/lib/scene3d/capabilities";
+import { subscribeProgress } from "@/lib/scene3d/store";
+import HeroCoins from "./HeroCoins";
+import OrchestratorOrb from "./OrchestratorOrb";
+
+// frameloop="demand" means R3F only renders when something calls
+// invalidate() — this is what wires that up to the 2D chapters' scroll
+// progress without giving the Canvas its own ScrollTrigger/scroll listener.
+function ProgressInvalidator() {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const unsubscribe = subscribeProgress(invalidate);
+    return () => {
+      unsubscribe();
+    };
+  }, [invalidate]);
+  return null;
+}
+
+// "demand" already skips idle frames, but a backgrounded tab shouldn't even
+// keep the GL context primed for the next invalidate() — stop the loop
+// outright while hidden, matching the "pause when the tab is hidden" rule.
+function VisibilityGate() {
+  const set = useThree((state) => state.set);
+  useEffect(() => {
+    const onVisibility = () => set({ frameloop: document.hidden ? "never" : "demand" });
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [set]);
+  return null;
+}
+
+export default function SceneCanvasInner({ tier, dpr }: { tier: SceneTier; dpr: number }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+      <Canvas
+        frameloop="demand"
+        dpr={dpr}
+        gl={{ antialias: tier === "full", alpha: true, powerPreference: "low-power" }}
+        camera={{ position: [0, 0, 9], fov: 38 }}
+      >
+        <ProgressInvalidator />
+        <VisibilityGate />
+        <ambientLight intensity={0.35} color="#9b6cf0" />
+        <pointLight position={[4, 3, 6]} intensity={24} color="#d9b872" distance={20} decay={2} />
+        <pointLight position={[-5, -2, 4]} intensity={16} color="#6d3fc7" distance={22} decay={2} />
+        <HeroCoins tier={tier} />
+        <OrchestratorOrb tier={tier} />
+      </Canvas>
+    </div>
+  );
+}
