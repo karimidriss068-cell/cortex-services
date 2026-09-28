@@ -427,6 +427,7 @@ async function realPass(page, cdp, viewport, sections, direction = "down") {
   );
   const video0 = await page.evaluate(() => document.querySelector("video")?.currentTime ?? null);
 
+  const metrics0 = await mainThreadMetrics(cdp);
   await startFrameLog(page);
   await cdp.send("Input.synthesizeScrollGesture", {
     x: Math.round(viewport.width / 2),
@@ -448,6 +449,7 @@ async function realPass(page, cdp, viewport, sections, direction = "down") {
     { timeout: 8000, polling: 100 }
   ).catch(() => {});
   const { frames, loaf } = await stopFrameLog(page);
+  const metrics1 = await mainThreadMetrics(cdp);
   const video1 = await page.evaluate(() => document.querySelector("video")?.currentTime ?? null);
   const reachedY = await page.evaluate(() => Math.round(window.scrollY));
 
@@ -457,13 +459,33 @@ async function realPass(page, cdp, viewport, sections, direction = "down") {
     videoAdvanced: video0 === null ? null : video1 !== video0,
     stats: summarize(frames, sections, viewport.height),
     loaf: summarizeLoaf(loaf),
+    work: Object.fromEntries(
+      Object.keys(metrics1).map((k) => [k, metrics1[k] - metrics0[k]])
+    ),
+  };
+}
+
+// Main-thread cost counters from Chromium itself — far more sensitive than
+// frame intervals when the page is already hitting every frame (a fix
+// that halves per-frame style work won't move a 16.7ms median).
+async function mainThreadMetrics(cdp) {
+  const { metrics } = await cdp.send("Performance.getMetrics");
+  const m = Object.fromEntries(metrics.map((x) => [x.name, x.value]));
+  return {
+    taskMs: m.TaskDuration * 1000,
+    scriptMs: m.ScriptDuration * 1000,
+    styleMs: m.RecalcStyleDuration * 1000,
+    styleCount: m.RecalcStyleCount,
+    layoutMs: m.LayoutDuration * 1000,
+    layoutCount: m.LayoutCount,
   };
 }
 
 function reportPass(report, name, pass) {
   const s = pass.stats;
   report.push(
-    `| ${name} | ${s.count} | ${fmt(s.median)} | ${fmt(s.p95)} | ${fmt(s.p99)} | ${fmt(s.max)} | ${s.dropped} (${fmt(s.droppedPct)}%) | ${s.long.length} |`
+    `| ${name} | ${s.count} | ${fmt(s.median)} | ${fmt(s.p95)} | ${fmt(s.p99)} | ${fmt(s.max)} | ${s.dropped} (${fmt(s.droppedPct)}%) | ${s.long.length} | ` +
+      `${Math.round(pass.work.taskMs)} | ${Math.round(pass.work.scriptMs)} | ${Math.round(pass.work.styleMs)} / ${pass.work.styleCount} | ${Math.round(pass.work.layoutMs)} / ${pass.work.layoutCount} |`
   );
 }
 
@@ -511,7 +533,9 @@ async function runReal(report) {
     ``,
     `Columns: frame intervals measured with requestAnimationFrame during the scroll. ` +
       `"Dropped" = frames longer than 1.5x the median (the display refresh interval). ` +
-      `Cold = first scroll after load; warm = scrolling back up the same page.`,
+      `Cold = first scroll after load; warm = scrolling back up the same page. ` +
+      `The last four columns are Chromium's own main-thread counters (CDP Performance.getMetrics) ` +
+      `accumulated during the pass — the sensitive signal when frame intervals are already flat.`,
     ``,
     `Machine state: ` +
       (power
@@ -609,6 +633,7 @@ async function realViewport(browser, report, pagePath, viewport) {
 async function measureViewport(context, report, pagePath, viewport, mobile) {
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
+  await cdp.send("Performance.enable", { timeDomain: "timeTicks" });
 
   await page.goto(`${BASE_URL}${pagePath}`, { waitUntil: "networkidle" });
   // Loader overlay + intro reveal.
@@ -635,8 +660,8 @@ async function measureViewport(context, report, pagePath, viewport, mobile) {
           ? `playing (\`${video.src}\`, t=${fmt(video.currentTime)}s at start).`
           : `**NOT playing** (t=${fmt(video.currentTime ?? 0)}s) — results don't include video decode load.`),
     ``,
-    `| Pass | Frames | Median ms | p95 | p99 | Max | Dropped | >${JANK_THRESHOLD_MS}ms |`,
-    `|---|---|---|---|---|---|---|---|`
+    `| Pass | Frames | Median ms | p95 | p99 | Max | Dropped | >${JANK_THRESHOLD_MS}ms | Main-thread task ms | Script ms | Style ms / count | Layout ms / count |`,
+    `|---|---|---|---|---|---|---|---|---|---|---|---|`
   );
   reportPass(report, "cold (down)", cold);
   reportPass(report, "warm (up)", warm);
@@ -644,9 +669,11 @@ async function measureViewport(context, report, pagePath, viewport, mobile) {
   reportPassDetail(report, "cold (down)", cold);
   reportPassDetail(report, "warm (up)", warm);
 
+  const w = (p) => `task=${Math.round(p.work.taskMs)} style=${Math.round(p.work.styleMs)}/${p.work.styleCount} layout=${Math.round(p.work.layoutMs)}/${p.work.layoutCount}`;
   console.log(
-    `[real] ${pagePath} @ ${viewport.name}: median=${fmt(cold.stats.median)} cold p95=${fmt(cold.stats.p95)} dropped=${cold.stats.dropped}, ` +
-      `warm p95=${fmt(warm.stats.p95)} dropped=${warm.stats.dropped}`
+    `[real] ${pagePath} @ ${viewport.name}: median=${fmt(cold.stats.median)} ` +
+      `cold dropped=${cold.stats.dropped} max=${fmt(cold.stats.max)} ${w(cold)} | ` +
+      `warm dropped=${warm.stats.dropped} max=${fmt(warm.stats.max)} ${w(warm)}`
   );
 }
 
