@@ -22,9 +22,13 @@ export default function BookPage() {
             Pick a time below and we&apos;ll walk through your outstanding
             invoices and how Kortex Recover can get them paid.
           </p>
+          <p className="mt-2 text-sm text-muted/80">
+            Free, no-obligation call — just 15 minutes to see what&apos;s
+            recoverable.
+          </p>
         </div>
 
-        <div className="mx-auto mt-12 h-[720px] max-w-4xl overflow-hidden rounded-3xl border border-border bg-surface">
+        <div className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-3xl border border-accent/25 bg-surface shadow-[0_0_60px_-12px_rgba(155,108,240,0.35)]">
           <BookingWidget />
         </div>
       </main>

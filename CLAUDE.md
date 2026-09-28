@@ -42,10 +42,11 @@ Every section pushes toward booking a call. `BOOKING_URL` in
 [src/lib/constants.ts](src/lib/constants.ts) is an internal route
 (`/book`) used by the sticky navbar CTA, the hero CTA, the final CTA, and
 the footer. The booking page itself
-([src/app/book/page.tsx](src/app/book/page.tsx)) embeds a Cal.com scheduler
+([src/app/book/page.tsx](src/app/book/page.tsx)) embeds a GoHighLevel
+calendar iframe
 ([src/components/BookingWidget.tsx](src/components/BookingWidget.tsx)),
-themed to match the site, pointed at the `CAL_LINK` constant — set that
-once you create a Cal.com account and event type.
+pointed at the `GHL_CALENDAR_ID` constant, inside the site's purple/gold
+styling.
 
 ## Motion
 

@@ -1,26 +1,18 @@
-"use client";
-
-import Cal, { getCalApi } from "@calcom/embed-react";
-import { useEffect } from "react";
-import { CAL_LINK } from "@/lib/constants";
+import Script from "next/script";
+import { GHL_CALENDAR_ID } from "@/lib/constants";
 
 export default function BookingWidget() {
-  useEffect(() => {
-    (async () => {
-      const cal = await getCalApi();
-      cal("ui", {
-        theme: "dark",
-        styles: { branding: { brandColor: "#9b6cf0" } },
-        layout: "month_view",
-      });
-    })();
-  }, []);
-
   return (
-    <Cal
-      calLink={CAL_LINK}
-      style={{ width: "100%", height: "100%" }}
-      config={{ layout: "month_view", theme: "dark" }}
-    />
+    <>
+      <iframe
+        src={`https://api.leadconnectorhq.com/widget/booking/${GHL_CALENDAR_ID}`}
+        style={{ width: "100%", border: "none", overflow: "hidden" }}
+        scrolling="no"
+        id={`${GHL_CALENDAR_ID}_booking`}
+        title="Book a call with Kortex Recover"
+        className="h-[1500px] sm:h-[1150px] lg:h-[980px]"
+      />
+      <Script src="https://link.msgsndr.com/js/form_embed.js" strategy="afterInteractive" />
+    </>
   );
 }
