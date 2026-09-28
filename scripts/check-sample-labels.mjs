@@ -21,7 +21,7 @@ try {
     const page = await ctx.newPage();
     await page.goto(`http://localhost:${PORT}${path}`, { waitUntil: "networkidle" });
     await page.waitForTimeout(800);
-    const runOnce = async (label) => {
+    const runOnce = async () => {
       const res = await page.evaluate(() => {
         const re = /(\$\s?[\d,]+|\b\d+(\.\d+)?\s?(%|x\b|hrs|days?|invoices?|patients?))/i;
         const out = [];
@@ -44,11 +44,11 @@ try {
       });
       return res;
     };
-    let unl = await runOnce("");
+    let unl = await runOnce();
     if (path === "/industries") {
       await page.locator('button[aria-pressed="false"]').first().click();
       await page.waitForTimeout(1200);
-      unl = [...new Set([...unl, ...(await runOnce(""))])];
+      unl = [...new Set([...unl, ...(await runOnce())])];
     }
     console.log(`\n${path}: ${unl.length} un-labeled figure(s)`);
     unl.slice(0, 15).forEach((u) => console.log("   -", u));

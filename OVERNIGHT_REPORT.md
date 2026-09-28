@@ -197,7 +197,7 @@ how much I'd want a human to look at them):
    spent on collection calls. Labeled placeholders with TODOs and a SAMPLE
    badge ("Placeholder figures while we source real ones", `:81`), but "0 hrs"
    is an absolute claim and the section heading "What recovery could look
-   like" (`:79`) is the only thing softening it. Must be sourced or removed
+   like" (`:80`) is the only thing softening it. Must be sourced or removed
    before launch (already the standing TODO).
 4. `src/components/Hero.tsx:168` and `src/app/layout.tsx:24` (site meta
    description) — "…get paid **faster**, without the awkward calls." An
