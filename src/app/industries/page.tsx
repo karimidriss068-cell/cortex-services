@@ -17,9 +17,14 @@ export default function IndustriesPage() {
     <div className="flex flex-1 flex-col">
       <Navbar />
       <main className="flex-1">
-        <header className="px-4 pt-20 text-center sm:px-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-accent">Industries</p>
-          <h1 className="mx-auto mt-3 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
+        <header className="relative px-4 pt-20 pb-4 text-center sm:px-6">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[380px]"
+            style={{ background: "radial-gradient(ellipse 45% 70% at 50% 25%, rgba(155,108,240,0.14), transparent)" }}
+          />
+          <p className="relative font-mono text-[11px] uppercase tracking-[0.28em] text-accent">Industries</p>
+          <h1 className="relative mx-auto mt-3 max-w-3xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
             Built for contractors and medical practices
           </h1>
         </header>
