@@ -46,6 +46,11 @@ export default function PinnedStats() {
       return;
     }
 
+    // Only touch the DOM when the displayed string actually changes — a
+    // textContent write invalidates layout even when the text is identical,
+    // and at scroll speed most ticks don't change the rounded value.
+    const shown = STATS.map((stat) => `0${stat.suffix}`);
+
     const pinTrigger = ScrollTrigger.create({
       trigger: section,
       start: "top top",
@@ -56,8 +61,10 @@ export default function PinnedStats() {
         STATS.forEach((stat, i) => {
           const el = numberRefs.current[i];
           if (!el) return;
-          const value = stat.value * self.progress;
-          el.textContent = `${value.toFixed(stat.decimals)}${stat.suffix}`;
+          const text = `${(stat.value * self.progress).toFixed(stat.decimals)}${stat.suffix}`;
+          if (text === shown[i]) return;
+          shown[i] = text;
+          el.textContent = text;
         });
       },
     });
@@ -84,7 +91,7 @@ export default function PinnedStats() {
           <div className="mt-12 grid gap-8 sm:grid-cols-3">
             {STATS.map((stat, i) => (
               <div key={stat.label} className="text-center">
-                <p className="font-serif text-4xl font-semibold text-gold sm:text-5xl">
+                <p className="font-serif text-4xl font-semibold tabular-nums text-gold sm:text-5xl">
                   <span
                     ref={(el) => {
                       numberRefs.current[i] = el;

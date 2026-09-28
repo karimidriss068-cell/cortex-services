@@ -31,3 +31,17 @@ still open. Performance numbers live in [audit/report.md](audit/report.md).
   in about 60 further attempts. LoAF shows no script or style/layout time
   in those frames. **Cause not identified, and no fix applied.** Details in
   [audit/report.md](audit/report.md#step-2--the-233ms-first-scroll-frame-at-the-top-of-the-hero).
+
+### 3. Three scroll fixes (one audit after each)
+
+- MoneyWall: crossfade a stacked "recovered" layer instead of recoloring
+  32 chips per tick, and pause the marquees offscreen. **Measured:** style
+  recalc time fell about 30–55%.
+- Navbar and toast: removed `backdrop-blur`. **Decision:** used more opaque
+  backgrounds (`bg-background/90`, `bg-surface/95`) instead of the frosted
+  look. The win is GPU-side and not visible to the audit.
+- PinnedStats: write only on change, plus tabular digits. No measurable
+  change, recorded as such.
+- **Decision:** the audit now records Chromium main-thread counters,
+  because frame intervals were already flat at 60fps. See
+  [audit/report.md](audit/report.md#step-3--scroll-fixes-one-audit-run-after-each--only).

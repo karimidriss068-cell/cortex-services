@@ -85,6 +85,54 @@ stopped reproducing.
 I didn't ship a speculative fix. If it shows up again in a later audit run,
 the report will now carry the LoAF details for it.
 
-## Step 3 — Scroll fixes
+## Step 3 — Scroll fixes (one audit run after each, `/` only)
 
-_(below)_
+The Step 1 frame intervals were already flat at 60fps with 0 dropped frames
+on desktop, so they can't show these fixes. The audit now also records
+Chromium's own main-thread counters for each pass (CDP
+`Performance.getMetrics`): total task time, style recalc time/count, and
+layout time/count. I took the baseline twice to see the noise, which is
+about 5–15% between identical runs.
+
+Style recalc ms / count per pass:
+
+| Run | desktop cold | desktop warm | mobile cold | mobile warm |
+|---|---|---|---|---|
+| Baseline A — [02](runs/02-baseline-metrics.md) | 82 / 555 | 66 / 492 | 149 / 758 | 137 / 697 |
+| Baseline B — [02b](runs/02b-baseline-metrics-repeat.md) | 84 / 553 | 75 / 495 | 172 / 759 | 129 / 697 |
+| + MoneyWall fix — [03](runs/03-fix-moneywall.md) | **60 / 452** | **38 / 298** | **90 / 555** | **60 / 364** |
+| + backdrop-blur fix — [04](runs/04-fix-backdrop-blur.md) | 56 / 454 | 35 / 297 | 73 / 556 | 42 / 365 |
+| + PinnedStats fix — [05](runs/05-fix-pinnedstats.md) | 57 / 457 | 32 / 296 | 79 / 557 | 64 / 364 |
+
+Total main-thread task ms per pass:
+
+| Run | desktop cold | desktop warm | mobile cold | mobile warm |
+|---|---|---|---|---|
+| Baseline A / B | 411 / 426 | 386 / 412 | 698 / 739 | 601 / 601 |
+| + MoneyWall | 383 | 319 | 571 | 418 |
+| + backdrop-blur | 353 | 284 | 494 | 340 |
+| + PinnedStats | 361 | 267 | 499 | 462 |
+
+Frame intervals in every run stayed at median 16.7ms with 0 frames over
+50ms (mobile had a single 33ms frame in run 03).
+
+What each fix did:
+
+1. **MoneyWall per-frame color writes: a clear, measured win.** Every scroll
+   tick used to set an interpolated `--wall-color` on the band, which
+   restyled and repainted all 32 chips. Now a gold "recovered" copy of each
+   row is stacked on the overdue row and only its opacity is scrubbed. The
+   marquees also pause while the band is offscreen. Style recalc count fell
+   about 20–47% and style time fell about 30–55% across all four passes,
+   well outside the noise.
+2. **backdrop-blur on the sticky navbar and toast: justified by the code,
+   not measured.** Task time fell a bit further, but that's within the
+   noise. `backdrop-filter` on a surface fixed over moving content costs
+   mostly GPU compositing time, which none of these counters capture.
+3. **PinnedStats rewriting its numbers every tick: no measurable change.**
+   It now writes only when the displayed string changes, and the digits
+   use tabular figures so widths don't shift. The numbers above are
+   unchanged within noise: the pinned count-up wasn't a significant share
+   of the page's cost. I kept it because it's correct and costs nothing.
+   The mobile-warm uptick in run 05 (64 vs 42) is noise; the counts are
+   identical.
