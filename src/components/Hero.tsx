@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import HeroCanvas from "./HeroCanvas";
-import { BOOKING_URL } from "@/lib/constants";
+import { BOOKING_URL, HERO_VIDEO_LOOP } from "@/lib/constants";
 
 const HEADLINE = "Stop chasing the money you already earned.".split(" ");
 const GOLD_FROM_INDEX = 4;
@@ -18,12 +18,15 @@ export default function Hero() {
   const contentRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const sourceWebmRef = useRef<HTMLSourceElement>(null);
+  const sourceMp4Ref = useRef<HTMLSourceElement>(null);
 
   // Defer the video fetch until after mount so it never blocks first paint.
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    video.src = "/videos/hero-background.mp4";
+    if (!video || !sourceWebmRef.current || !sourceMp4Ref.current) return;
+    sourceWebmRef.current.src = `/videos/hero-loop-${HERO_VIDEO_LOOP}.webm`;
+    sourceMp4Ref.current.src = `/videos/hero-loop-${HERO_VIDEO_LOOP}.mp4`;
     video.load();
   }, []);
 
@@ -99,9 +102,10 @@ export default function Hero() {
           video exists, and always underneath it for the dissolve glow. */}
       <HeroCanvas />
 
-      {/* Background video placeholder. Src is set imperatively after mount
-          (see effect above) so it never blocks first paint. Drop
-          hero-poster.jpg into public/videos/ for the poster frame. */}
+      {/* Source URLs are set imperatively after mount (see effect above)
+          so the video never blocks first paint. HERO_VIDEO_LOOP in
+          lib/constants.ts switches between the crossfade and boomerang
+          loop, in both webm and mp4. */}
       <video
         ref={videoRef}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
@@ -111,7 +115,10 @@ export default function Hero() {
         playsInline
         preload="none"
         poster="/videos/hero-poster.jpg"
-      />
+      >
+        <source ref={sourceWebmRef} type="video/webm" />
+        <source ref={sourceMp4Ref} type="video/mp4" />
+      </video>
 
       <div
         ref={glowRef}

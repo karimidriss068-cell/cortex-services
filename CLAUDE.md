@@ -84,14 +84,19 @@ render path, only in `useEffect`.
 ## Hero
 
 [src/components/Hero.tsx](src/components/Hero.tsx) has a full-screen
-background video slot (drop `hero-background.mp4` / `hero-poster.jpg` into
-`public/videos/`, see the README there) with a dark purple overlay for
-readability. The video's `src` is set imperatively after mount so it never
-blocks first paint. Until a real video exists,
+background video with a dark purple overlay for readability. It plays a
+seamless loop generated from `public/videos/hero-background.mp4` — not the
+raw clip directly — via `npm run build:hero-loops`
+([scripts/build-hero-loops.mjs](scripts/build-hero-loops.mjs), requires
+`ffmpeg`); see [public/videos/README.md](public/videos/README.md) for what
+that produces. `HERO_VIDEO_LOOP` in
+[src/lib/constants.ts](src/lib/constants.ts) switches between the
+crossfade and boomerang version. The `<source>` URLs (webm + mp4) are set
+imperatively after mount so the video never blocks first paint.
 [src/components/HeroCanvas.tsx](src/components/HeroCanvas.tsx) draws a
-canvas particle fallback (drifting dollar glyphs) — particle count drops on
-mobile and under `prefers-reduced-motion`, and the hero is the only place
-in the site that runs a canvas loop.
+canvas particle fallback (drifting dollar glyphs) underneath it — particle
+count drops on mobile and under `prefers-reduced-motion`, and the hero is
+the only place in the site that runs a canvas loop.
 
 ## Tech stack
 

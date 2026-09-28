@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:hero-loops": "node scripts/build-hero-loops.mjs"
   },
   "dependencies": {
     "framer-motion": "^13.4.4",
