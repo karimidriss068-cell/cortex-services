@@ -136,3 +136,39 @@ What each fix did:
    of the page's cost. I kept it because it's correct and costs nothing.
    The mobile-warm uptick in run 05 (64 vs 42) is noise; the counts are
    identical.
+
+## Step 5 — 3D layer, stage 1 (hero + subagents) — [runs/06-3d-layer-hero-orchestrator.md](runs/06-3d-layer-hero-orchestrator.md)
+
+Persistent `<Canvas>` (three + @react-three/fiber + @react-three/drei) added
+behind the whole page: HeroCoins (a coin stack + invoice sheets that dissolve
+into particles) and OrchestratorOrb (a glowing orb + 5 orbiting agents +
+beams) for the hero and subagents chapters, per the "3D layer" section of
+docs/REDESIGN_BRIEF.md. Full details, including a rendering bug that cost
+most of this session (found and fixed), are in `OVERNIGHT_REPORT.md`.
+
+Bundle size (from `npm run audit`'s headless build): the three.js chunk is
+**900 KB raw / 237 KB gzip**, lazy-loaded via `next/dynamic(ssr:false)` and
+only fetched when a client's capability check passes — a reduced-motion or
+no-WebGL visitor downloads none of it.
+
+Frame intervals on `/`, desktop, before vs. after adding the 3D layer:
+
+| | Main-thread task ms | Style ms/count | Layout ms/count | Dropped |
+|---|---|---|---|---|
+| Before (2D only) — [04](runs/04-fix-backdrop-blur.md) | 353 | 56 / 454 | 14 / 62 | 0 |
+| After (+3D) — [06](runs/06-3d-layer-hero-orchestrator.md) | 1137 | 75 / 687 | 37 / 191 | 1 (333ms) |
+
+Main-thread cost roughly tripled, as expected for a real WebGL scene with
+lighting and materials. One dropped frame (333ms, in the emails chapter, no
+script/style/layout time attributed by LoAF) appeared on the first cold
+scroll only, not on the warm pass — the likely cause is one-time WebGL
+shader compilation the first time a given material actually comes into
+view, which real browsers typically hide by pre-warming shaders or spreading
+the cost; not chased further this session given the time already spent on
+the rendering bug itself. Mobile (lite tier: fewer coins/particles, capped
+DPR) showed two small 33ms frames on cold scroll only, nothing on warm.
+
+Per the usual caveat: this is headless, so it shows our own code's
+main-thread cost, not what a real device's GPU/compositor/thermals would
+do — real-device profiling is still worth doing before launch, especially
+for the shader-compile stall above.

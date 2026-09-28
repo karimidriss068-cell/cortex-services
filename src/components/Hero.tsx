@@ -110,7 +110,7 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-0 flex min-h-screen items-center overflow-hidden"
+      className="relative flex min-h-screen items-center overflow-hidden"
     >
       {/* Canvas fallback (drifting money particles) shown until a real
           video exists, and always underneath it for the dissolve glow. */}

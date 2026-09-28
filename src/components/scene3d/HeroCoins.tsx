@@ -210,9 +210,7 @@ export default function HeroCoins({ tier }: { tier: SceneTier }) {
   return (
     <group ref={groupRef}>
       <group ref={coinsGroupRef}>
-        <instancedMesh ref={setCoinRef} args={[res.coinGeometry, res.goldMaterial, res.coinCount]}>
-          <meshBasicMaterial attach="material" color="red" toneMapped={false} />
-        </instancedMesh>
+        <instancedMesh ref={setCoinRef} args={[res.coinGeometry, res.goldMaterial, res.coinCount]} />
       </group>
       <group ref={sheetsGroupRef}>
         {res.sheetLayout.map((sheet, i) => (

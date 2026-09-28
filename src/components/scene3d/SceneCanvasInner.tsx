@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import * as THREE from "three";
 import type { SceneTier } from "@/lib/scene3d/capabilities";
 import { subscribeProgress } from "@/lib/scene3d/store";
 import HeroCoins from "./HeroCoins";
@@ -35,51 +34,20 @@ function VisibilityGate() {
   return null;
 }
 
-// TEMP debug: minimal isolated instancing test.
-function MinimalInstanceTest() {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const invalidate = useThree((s) => s.invalidate);
-  return (
-    <instancedMesh
-      ref={(mesh) => {
-        ref.current = mesh;
-        if (!mesh) return;
-        const dummy = new THREE.Object3D();
-        for (let i = 0; i < 3; i++) {
-          dummy.position.set(i * 1.5 - 1.5, 0, 0);
-          dummy.updateMatrix();
-          mesh.setMatrixAt(i, dummy.matrix);
-        }
-        mesh.instanceMatrix.needsUpdate = true;
-        mesh.frustumCulled = false;
-        invalidate();
-      }}
-      args={[new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshBasicMaterial({ color: "lime", toneMapped: false }), 3]}
-    />
-  );
-}
-
 export default function SceneCanvasInner({ tier, dpr }: { tier: SceneTier; dpr: number }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
-        frameloop="always"
+        frameloop="demand"
         dpr={dpr}
-        gl={{
-          antialias: tier === "full",
-          alpha: false,
-          powerPreference: "low-power",
-          preserveDrawingBuffer: true,
-        }}
+        gl={{ antialias: tier === "full", alpha: true, powerPreference: "low-power" }}
         camera={{ position: [0, 0, 9], fov: 38 }}
       >
         <ProgressInvalidator />
         <VisibilityGate />
-        <color attach="background" args={["red"]} />
         <ambientLight intensity={0.35} color="#9b6cf0" />
         <pointLight position={[4, 3, 6]} intensity={24} color="#d9b872" distance={20} decay={2} />
         <pointLight position={[-5, -2, 4]} intensity={16} color="#6d3fc7" distance={22} decay={2} />
-        <MinimalInstanceTest />
         <HeroCoins tier={tier} />
         <OrchestratorOrb tier={tier} />
       </Canvas>

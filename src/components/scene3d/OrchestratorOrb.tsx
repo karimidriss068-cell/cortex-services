@@ -101,25 +101,34 @@ export default function OrchestratorOrb({ tier }: { tier: SceneTier }) {
     // turn as t sweeps 0→1, independent of that component's internal GSAP
     // timeline durations (both just read the same 0..1 chapter progress).
     const litCount = Math.floor(t * (AGENT_COUNT + 1));
+    // Tracks whether any beam/agent is still easing toward its target, so a
+    // scroll jump (the audit's window.scrollTo, or a fast real flick) that
+    // lands past this chapter in one step can't leave a beam frozen
+    // mid-fade: self-invalidation below keeps going until it's settled,
+    // not just until chapterOpacity itself reaches 0.
+    let settling = false;
     res.agents.forEach((_, i) => {
       const lit = i < litCount;
       const beamMaterial = res.beamMaterials[i];
-      beamMaterial.opacity = THREE.MathUtils.lerp(beamMaterial.opacity, chapterOpacity * (lit ? 0.9 : 0.12), 0.2);
+      const beamTarget = chapterOpacity * (lit ? 0.9 : 0.12);
+      beamMaterial.opacity = THREE.MathUtils.lerp(beamMaterial.opacity, beamTarget, 0.2);
+      if (Math.abs(beamMaterial.opacity - beamTarget) > 0.002) settling = true;
       const agentGroup = agentRefs.current[i];
       if (agentGroup) {
         const target = lit ? 1.12 : 1;
         agentGroup.scale.lerp(new THREE.Vector3(target, target, target), 0.15);
+        if (Math.abs(agentGroup.scale.x - target) > 0.002) settling = true;
       }
     });
 
     groupRef.current.rotation.y = t * 0.4 + state.clock.elapsedTime * 0.03;
 
-    // frameloop="demand" only renders on invalidate() — the orb's pulse
-    // and slow rotation are continuous-over-time, not scroll-driven, so
-    // they must keep requesting the next frame themselves, but only while
-    // the chapter is actually visible (chapterOpacity > 0); it stops the
-    // instant it's fully scrolled past, rather than running a free loop.
-    if (chapterOpacity > 0.001) invalidate();
+    // frameloop="demand" only renders on invalidate() — the orb's pulse,
+    // slow rotation and the beam/agent easing above are continuous-over-
+    // time, not scroll-driven, so they must keep requesting the next frame
+    // themselves, but only while the chapter is visible or still settling;
+    // it stops for good once both are false, rather than running a free loop.
+    if (chapterOpacity > 0.001 || settling) invalidate();
   });
 
   return (
