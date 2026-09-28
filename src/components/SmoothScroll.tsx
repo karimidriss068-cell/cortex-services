@@ -6,6 +6,11 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 export default function SmoothScroll() {
   useEffect(() => {
+    // Web fonts (Playfair/Geist) can land after ScrollTrigger has already
+    // measured pin/scrub distances against fallback-font layout — refresh
+    // once they're actually in so those distances aren't stale.
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion) return;
 
