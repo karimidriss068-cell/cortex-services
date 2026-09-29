@@ -8,6 +8,7 @@ import HeroCoins from "./HeroCoins";
 import OrchestratorOrb from "./OrchestratorOrb";
 import EmailScene from "./EmailScene";
 import CallScene from "./CallScene";
+import MoneyFlowScene from "./MoneyFlowScene";
 
 // frameloop="demand" means R3F only renders when something calls
 // invalidate() — this is what wires that up to the 2D chapters' scroll
@@ -61,6 +62,7 @@ export default function SceneCanvasInner({ tier, dpr }: { tier: SceneTier; dpr: 
         <OrchestratorOrb tier={tier} />
         <EmailScene tier={tier} />
         <CallScene tier={tier} />
+        <MoneyFlowScene tier={tier} />
       </Canvas>
     </div>
   );

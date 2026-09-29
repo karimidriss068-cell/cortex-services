@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress } from "@/lib/scene3d/store";
 import MoneyWall, { createMoneyWallMarquees } from "@/components/MoneyWall";
 import ChapterHeading from "./ChapterHeading";
 import SampleBadge from "./SampleBadge";
@@ -115,6 +116,7 @@ export default function MoneyFlowChapter() {
         pin: true,
         scrub: true,
         onToggle: (self) => marquees.forEach((m) => (self.isActive ? m.play() : m.pause())),
+        onUpdate: (self) => setChapterProgress("moneyFlow", self.progress),
       },
     });
 
