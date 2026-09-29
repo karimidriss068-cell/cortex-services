@@ -18,11 +18,10 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      {/* Homepage-only: its chapters are the only ones that write to the
-          progress store the 3D layer reads (src/lib/scene3d/store.ts).
-          Mounted first in DOM so later, opaquely-backed sections paint
-          over it; visible only through sections that don't cover it. */}
-      <Scene3D />
+      {/* This page's own 3D layer: only the homepage scenes. Mounted first
+          in DOM so later, opaquely-backed sections paint over it; visible
+          only through sections that don't cover it. */}
+      <Scene3D variant="home" />
       <Loader />
       <Navbar />
       <main className="flex-1">

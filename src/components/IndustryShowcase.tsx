@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress, setIndustryAudience, type IndustryAudience } from "@/lib/scene3d/store";
 import SampleBadge from "./home/SampleBadge";
 import TradeIcon, { type TradeIconName } from "./industries/TradeIcon";
 
-type Audience = "contractors" | "medical";
+type Audience = IndustryAudience;
 
 type Example = {
   trade: string;
@@ -111,6 +112,42 @@ export default function IndustryShowcase() {
   // count never changes under cards that are still visible.
   const [layoutAudience, setLayoutAudience] = useState<Audience>("contractors");
   const introRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // The 3D layer (scene3d/IndustryScene.tsx) crossfades its prop with the
+  // toggle. Keyed on `active`, so it also runs on mount — a fresh visit
+  // always starts from this component's own default.
+  useEffect(() => setIndustryAudience(active), [active]);
+
+  // The two audiences' grids differ in height (2x2 vs 3 across), so once
+  // the layout swaps every ScrollTrigger from here down (this section's
+  // in-view trigger, FinalCta's reveal) is measuring the old page. They
+  // only re-measure on resize/load by themselves.
+  const layoutSwapped = useRef(false);
+  useEffect(() => {
+    if (!layoutSwapped.current) {
+      layoutSwapped.current = true;
+      return;
+    }
+    ScrollTrigger.refresh();
+  }, [layoutAudience]);
+
+  // For the 3D prop: an in-view flag plus this trigger's progress, so the
+  // fixed canvas can place it over the scrolling section (same pattern as
+  // the homepage's BusinessCards/FinalCta). Covers exactly the span the
+  // section is on screen.
+  useScrollScene(sectionRef, (section) => {
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top bottom",
+      end: "bottom top",
+      onEnter: () => setChapterProgress("industries", 1),
+      onEnterBack: () => setChapterProgress("industries", 1),
+      onLeave: () => setChapterProgress("industries", 0),
+      onLeaveBack: () => setChapterProgress("industries", 0),
+      onUpdate: (self) => setChapterProgress("industriesScroll", self.progress),
+    });
+  });
 
   // Intro + audience toggle reveal on scroll-in. The example grid below is
   // left to its own Framer Motion crossfade (small, non-scroll UI
@@ -135,7 +172,7 @@ export default function IndustryShowcase() {
     // transform/layout animations (glow slide, card y-offset) and keeps only
     // opacity, so the toggle swaps without spatial movement.
     <MotionConfig reducedMotion="user">
-    <section id="industries" className="relative overflow-hidden px-4 py-24 sm:px-6">
+    <section id="industries" ref={sectionRef} className="relative overflow-hidden px-4 py-24 sm:px-6">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-24 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl transition-colors duration-700"
@@ -166,6 +203,7 @@ export default function IndustryShowcase() {
                 <button
                   key={tab.id}
                   data-tab-card
+                  data-industry-tab={tab.id}
                   type="button"
                   onClick={() => setActive(tab.id)}
                   aria-pressed={isActive}

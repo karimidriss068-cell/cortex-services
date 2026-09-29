@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { getCardPointer, getProgress } from "@/lib/scene3d/store";
 import { docOffset, sectionTopOnScreen } from "@/lib/scene3d/layout";
+import { buildHardHatGeometry, buildPlusGeometry, hatRidgeMaterial, plusMaterials, propGoldMaterial } from "./props";
 import type { SceneTier } from "@/lib/scene3d/capabilities";
 
 // BusinessCards.tsx's own reveal: cards fade + rise 32px over 0.7s
@@ -61,21 +62,8 @@ type Resources = ReturnType<typeof buildResources>;
 // built ref: useFrame mutates them outside React's render cycle. Each prop
 // is modelled ~1 unit across, resting on y = 0.
 function buildResources(tier: SceneTier) {
-  const seg = tier === "full" ? 32 : 16;
-
-  // Hard hat: top-half dome, a brim that reaches further forward than back,
-  // and a ridge running front to back over the crown.
-  const domeGeometry = new THREE.SphereGeometry(0.42, seg, seg / 2, 0, Math.PI * 2, 0, Math.PI / 2);
-  const brimGeometry = new THREE.CylinderGeometry(0.58, 0.58, 0.035, seg);
-  brimGeometry.scale(1, 1, 1.12);
-  brimGeometry.translate(0, 0, 0.06);
-  const ridgeGeometry = new THREE.TorusGeometry(0.43, 0.03, 6, seg, Math.PI);
-  ridgeGeometry.rotateY(Math.PI / 2);
-
-  // Stylised plus (not a literal medical cross): two slabs, the horizontal
-  // one slightly thinner so their front faces never z-fight.
-  const crossVGeometry = new THREE.BoxGeometry(0.3, 0.9, 0.16);
-  const crossHGeometry = new THREE.BoxGeometry(0.9, 0.3, 0.13);
+  const hat = buildHardHatGeometry(tier === "full" ? 32 : 16);
+  const plus = buildPlusGeometry();
 
   // Coin stack: HeroCoins.tsx's coin, stacked with slight offsets.
   const coinGeometry = new THREE.CylinderGeometry(0.34, 0.34, 0.07, tier === "full" ? 28 : 14);
@@ -87,53 +75,18 @@ function buildResources(tier: SceneTier) {
     [-0.03, -0.02],
   ].map(([x, z], i) => [x, 0.035 + i * 0.075, z] as [number, number, number]);
 
-  // Brighter emissive than HeroCoins' gold: these sit well away from the
-  // scene's gold key light and otherwise read as dull brown.
-  const gold = () =>
-    new THREE.MeshStandardMaterial({
-      color: "#d9b872",
-      emissive: "#b8913f",
-      emissiveIntensity: 0.5,
-      metalness: 0.5,
-      roughness: 0.35,
-      transparent: true,
-    });
   // One material set per prop so each fades on its own stagger.
-  const hatMaterial = gold();
-  const hatRimMaterial = new THREE.MeshStandardMaterial({
-    color: "#150f24",
-    emissive: "#9b6cf0",
-    emissiveIntensity: 0.55,
-    metalness: 0.3,
-    roughness: 0.3,
-    transparent: true,
-  });
-  // Both slabs violet glass, one a touch brighter, so it reads as one
-  // stylised plus in the theme's palette rather than a two-tone bandage.
-  const crossMaterial = new THREE.MeshStandardMaterial({
-    color: "#2a1d4a",
-    emissive: "#9b6cf0",
-    emissiveIntensity: 0.7,
-    metalness: 0.3,
-    roughness: 0.25,
-    transparent: true,
-  });
-  const crossFaceMaterial = new THREE.MeshStandardMaterial({
-    color: "#2a1d4a",
-    emissive: "#9b6cf0",
-    emissiveIntensity: 0.5,
-    metalness: 0.3,
-    roughness: 0.25,
-    transparent: true,
-  });
-  const coinMaterial = gold();
+  const hatMaterial = propGoldMaterial();
+  const hatRimMaterial = hatRidgeMaterial();
+  const { vertical: crossMaterial, horizontal: crossFaceMaterial } = plusMaterials();
+  const coinMaterial = propGoldMaterial();
 
   return {
-    domeGeometry,
-    brimGeometry,
-    ridgeGeometry,
-    crossVGeometry,
-    crossHGeometry,
+    domeGeometry: hat.dome,
+    brimGeometry: hat.brim,
+    ridgeGeometry: hat.ridge,
+    crossVGeometry: plus.vertical,
+    crossHGeometry: plus.horizontal,
     coinGeometry,
     coinStack,
     hatMaterial,

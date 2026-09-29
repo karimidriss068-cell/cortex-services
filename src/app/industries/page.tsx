@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
+import Scene3D from "@/components/scene3d/Scene3D";
 import IndustryShowcase from "@/components/IndustryShowcase";
 import FinalCta from "@/components/FinalCta";
 import Footer from "@/components/Footer";
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
 export default function IndustriesPage() {
   return (
     <div className="flex flex-1 flex-col">
+      {/* This page's own 3D layer: just the industry-toggle scene. */}
+      <Scene3D variant="industries" />
       <Navbar />
       <main className="flex-1">
         <header className="relative px-4 pt-20 pb-4 text-center sm:px-6">

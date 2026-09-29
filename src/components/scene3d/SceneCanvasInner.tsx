@@ -12,6 +12,7 @@ import MoneyFlowScene from "./MoneyFlowScene";
 import StatsScene from "./StatsScene";
 import BusinessCardsScene from "./BusinessCardsScene";
 import FinalCtaScene from "./FinalCtaScene";
+import IndustryScene from "./IndustryScene";
 
 // frameloop="demand" means R3F only renders when something calls
 // invalidate() — this is what wires that up to the 2D chapters' scroll
@@ -47,7 +48,25 @@ function VisibilityGate() {
   return null;
 }
 
-export default function SceneCanvasInner({ tier, dpr }: { tier: SceneTier; dpr: number }) {
+export type SceneVariant = "home" | "industries";
+
+// Each page mounts its own canvas with only its own scenes (Scene3D.tsx).
+function HomeScenes({ tier }: { tier: SceneTier }) {
+  return (
+    <>
+      <HeroCoins tier={tier} />
+      <OrchestratorOrb tier={tier} />
+      <EmailScene tier={tier} />
+      <CallScene tier={tier} />
+      <MoneyFlowScene tier={tier} />
+      <StatsScene tier={tier} />
+      <BusinessCardsScene tier={tier} />
+      <FinalCtaScene tier={tier} />
+    </>
+  );
+}
+
+export default function SceneCanvasInner({ tier, dpr, variant }: { tier: SceneTier; dpr: number; variant: SceneVariant }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <Canvas
@@ -61,14 +80,8 @@ export default function SceneCanvasInner({ tier, dpr }: { tier: SceneTier; dpr: 
         <ambientLight intensity={0.35} color="#9b6cf0" />
         <pointLight position={[4, 3, 6]} intensity={24} color="#d9b872" distance={20} decay={2} />
         <pointLight position={[-5, -2, 4]} intensity={16} color="#6d3fc7" distance={22} decay={2} />
-        <HeroCoins tier={tier} />
-        <OrchestratorOrb tier={tier} />
-        <EmailScene tier={tier} />
-        <CallScene tier={tier} />
-        <MoneyFlowScene tier={tier} />
-        <StatsScene tier={tier} />
-        <BusinessCardsScene tier={tier} />
-        <FinalCtaScene tier={tier} />
+        {variant === "home" && <HomeScenes tier={tier} />}
+        {variant === "industries" && <IndustryScene tier={tier} />}
       </Canvas>
     </div>
   );
