@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FinalCta from "@/components/FinalCta";
 import HudGrid from "@/components/how-it-works/HudGrid";
+import Scene3D from "@/components/scene3d/Scene3D";
 import ProgressRail from "@/components/how-it-works/ProgressRail";
 import StageChapter, { type Stage } from "@/components/how-it-works/StageChapter";
 
@@ -118,6 +119,8 @@ export default function HowItWorksPage() {
   return (
     <div className="flex flex-1 flex-col">
       <HudGrid />
+      {/* This page's own 3D layer: the wireframe stage objects + grid floor. */}
+      <Scene3D variant="how-it-works" />
       <Navbar />
       <ProgressRail stages={STAGES} />
       <main className="flex-1">

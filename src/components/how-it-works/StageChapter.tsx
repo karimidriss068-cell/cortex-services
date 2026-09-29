@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress } from "@/lib/scene3d/store";
 
 export type Stage = {
   id: string;
@@ -100,6 +101,7 @@ function StageIcon({ name, className }: { name: StageIconName; className?: strin
 // static page; the scene rewinds it and scrubs the reveal.
 export default function StageChapter({ stage, total }: { stage: Stage; total: number }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageNumber = parseInt(stage.index, 10) - 1; // "01" -> 0
 
   useScrollScene(sectionRef, (section) => {
     const q = gsap.utils.selector(section);
@@ -122,6 +124,13 @@ export default function StageChapter({ stage, total }: { stage: Stage; total: nu
         end: "+=140%",
         pin: true,
         scrub: true,
+        // For the 3D layer (scene3d/HowItWorksScene.tsx). Only a trigger
+        // whose progress is changing fires this, so the last writer is the
+        // stage actually pinned/scrubbing.
+        onUpdate: (self) => {
+          setChapterProgress("howItWorksStage", stageNumber);
+          setChapterProgress("howItWorksProgress", self.progress);
+        },
       },
     });
 
@@ -139,12 +148,13 @@ export default function StageChapter({ stage, total }: { stage: Stage; total: nu
   // that share one component don't read as the exact same slide repeated
   // seven times (docs/design-research.md flags repetition risk for a
   // shared-component sequence). Mobile stays single-column regardless.
-  const reversed = total > 0 && (parseInt(stage.index, 10) - 1) % 2 === 1;
+  const reversed = total > 0 && stageNumber % 2 === 1;
 
   return (
     <section
       id={stage.id}
       data-chapter={stage.id}
+      data-hiw-stage={stageNumber}
       ref={sectionRef}
       className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden border-t border-border/40 px-4 py-20 sm:px-6"
     >

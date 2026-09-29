@@ -14,6 +14,10 @@
 // knows where the scrolling cards are on screen without a scroll listener.
 // "finalCta" / "finalCtaScroll" are the same pair for FinalCta.tsx, and
 // "industries" / "industriesScroll" for IndustryShowcase.tsx on /industries.
+// "howItWorksStage" (0-based index of the /how-it-works stage whose
+// ScrollTrigger last updated) + "howItWorksProgress" (that stage's own
+// progress) are shared by all seven StageChapters: only the pinned one's
+// trigger is moving, so the last writer is the stage on screen.
 export type ChapterKey =
   | "hero"
   | "orchestrator"
@@ -26,7 +30,9 @@ export type ChapterKey =
   | "finalCta"
   | "finalCtaScroll"
   | "industries"
-  | "industriesScroll";
+  | "industriesScroll"
+  | "howItWorksStage"
+  | "howItWorksProgress";
 
 const INITIAL_PROGRESS: Readonly<Record<ChapterKey, number>> = {
   hero: 0,
@@ -41,6 +47,8 @@ const INITIAL_PROGRESS: Readonly<Record<ChapterKey, number>> = {
   finalCtaScroll: 0,
   industries: 0,
   industriesScroll: 0,
+  howItWorksStage: 0,
+  howItWorksProgress: 0,
 };
 
 const progress: Record<ChapterKey, number> = { ...INITIAL_PROGRESS };

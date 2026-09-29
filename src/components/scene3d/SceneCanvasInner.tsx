@@ -13,6 +13,7 @@ import StatsScene from "./StatsScene";
 import BusinessCardsScene from "./BusinessCardsScene";
 import FinalCtaScene from "./FinalCtaScene";
 import IndustryScene from "./IndustryScene";
+import HowItWorksScene from "./HowItWorksScene";
 
 // frameloop="demand" means R3F only renders when something calls
 // invalidate() — this is what wires that up to the 2D chapters' scroll
@@ -48,7 +49,7 @@ function VisibilityGate() {
   return null;
 }
 
-export type SceneVariant = "home" | "industries";
+export type SceneVariant = "home" | "industries" | "how-it-works";
 
 // Each page mounts its own canvas with only its own scenes (Scene3D.tsx).
 function HomeScenes({ tier }: { tier: SceneTier }) {
@@ -82,6 +83,7 @@ export default function SceneCanvasInner({ tier, dpr, variant }: { tier: SceneTi
         <pointLight position={[-5, -2, 4]} intensity={16} color="#6d3fc7" distance={22} decay={2} />
         {variant === "home" && <HomeScenes tier={tier} />}
         {variant === "industries" && <IndustryScene tier={tier} />}
+        {variant === "how-it-works" && <HowItWorksScene tier={tier} />}
       </Canvas>
     </div>
   );
