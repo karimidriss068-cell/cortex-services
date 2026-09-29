@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useScrollScene } from "@/lib/useScrollScene";
 import { ScrollTrigger } from "@/lib/gsap";
+import { setChapterProgress } from "@/lib/scene3d/store";
 import ChapterHeading from "./home/ChapterHeading";
 import SampleBadge from "./home/SampleBadge";
 
@@ -58,6 +59,7 @@ export default function PinnedStats() {
       pin: panelRef.current,
       scrub: true,
       onUpdate: (self) => {
+        setChapterProgress("stats", self.progress);
         STATS.forEach((stat, i) => {
           const el = numberRefs.current[i];
           if (!el) return;
@@ -72,7 +74,7 @@ export default function PinnedStats() {
 
   return (
     <section id="stats" data-chapter="stats" ref={sectionRef} className="relative">
-      <div ref={panelRef} className="flex min-h-[100svh] items-center px-4 py-24 sm:px-6">
+      <div ref={panelRef} data-stats-pin className="flex min-h-[100svh] items-center px-4 py-24 sm:px-6">
         <div className="mx-auto w-full max-w-6xl rounded-3xl border border-border bg-surface/60 px-5 py-12 sm:px-8 sm:py-16">
           <ChapterHeading
             index="05"
@@ -87,7 +89,7 @@ export default function PinnedStats() {
           <div className="mt-10 grid gap-8 sm:mt-12 sm:grid-cols-3">
             {STATS.map((stat, i) => (
               <div key={stat.label} className="text-center">
-                <p className="font-serif text-4xl font-semibold tabular-nums text-gold sm:text-5xl">
+                <p data-stat-figure className="font-serif text-4xl font-semibold tabular-nums text-gold sm:text-5xl">
                   <span
                     ref={(el) => {
                       numberRefs.current[i] = el;
