@@ -5,6 +5,7 @@ import FinalCta from "@/components/FinalCta";
 import HudGrid from "@/components/how-it-works/HudGrid";
 import Scene3D from "@/components/scene3d/Scene3D";
 import ProgressRail from "@/components/how-it-works/ProgressRail";
+import DeviceMockup from "@/components/how-it-works/DeviceMockup";
 import StageChapter, { type Stage } from "@/components/how-it-works/StageChapter";
 
 export const metadata: Metadata = {
@@ -133,6 +134,8 @@ export default function HowItWorksPage() {
             No new software to learn, no collection calls to make. Here&apos;s exactly what runs behind the scenes.
           </p>
         </header>
+
+        <DeviceMockup />
 
         {STAGES.map((stage) => (
           <StageChapter key={stage.id} stage={stage} total={STAGES.length} />
