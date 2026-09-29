@@ -10,6 +10,7 @@ import EmailScene from "./EmailScene";
 import CallScene from "./CallScene";
 import MoneyFlowScene from "./MoneyFlowScene";
 import StatsScene from "./StatsScene";
+import BusinessCardsScene from "./BusinessCardsScene";
 
 // frameloop="demand" means R3F only renders when something calls
 // invalidate() — this is what wires that up to the 2D chapters' scroll
@@ -65,6 +66,7 @@ export default function SceneCanvasInner({ tier, dpr }: { tier: SceneTier; dpr: 
         <CallScene tier={tier} />
         <MoneyFlowScene tier={tier} />
         <StatsScene tier={tier} />
+        <BusinessCardsScene tier={tier} />
       </Canvas>
     </div>
   );

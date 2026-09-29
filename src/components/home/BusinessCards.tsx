@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { type PointerEvent, useRef } from "react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setCardPointer, setChapterProgress } from "@/lib/scene3d/store";
 import ChapterHeading from "./ChapterHeading";
 
 // Chapter 6 — Built for Business. EXACTLY 3 cards (brief). Theme: we do the
@@ -44,7 +45,33 @@ export default function BusinessCards() {
         scrollTrigger: { trigger: section, start: "top 70%" },
       }
     );
+
+    // For the 3D props (scene3d/BusinessCardsScene.tsx): an in-view flag,
+    // plus this trigger's progress so the fixed canvas can place the props
+    // over the scrolling cards. Separate from the one-shot fade-in above.
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top 90%",
+      end: "bottom 10%",
+      onEnter: () => setChapterProgress("business", 1),
+      onEnterBack: () => setChapterProgress("business", 1),
+      onLeave: () => setChapterProgress("business", 0),
+      onLeaveBack: () => setChapterProgress("business", 0),
+      onUpdate: (self) => setChapterProgress("businessScroll", self.progress),
+    });
   });
+
+  // Pointer-tilt for the 3D props. Mouse/pen only: on touch there's no
+  // hover, and a finger dragging to scroll would just jerk the prop around.
+  const onPointerMove = (i: number) => (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setCardPointer(
+      i,
+      gsap.utils.clamp(-1, 1, ((e.clientX - r.left) / r.width) * 2 - 1),
+      gsap.utils.clamp(-1, 1, ((e.clientY - r.top) / r.height) * 2 - 1),
+    );
+  };
 
   return (
     <section id="built-for-business" data-chapter="business" ref={sectionRef} className="px-4 py-24 sm:px-6">
@@ -58,6 +85,9 @@ export default function BusinessCards() {
           <article
             key={card.title}
             data-card
+            data-business-card
+            onPointerMove={onPointerMove(i)}
+            onPointerLeave={() => setCardPointer(i, 0, 0)}
             className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 sm:p-7"
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent" />

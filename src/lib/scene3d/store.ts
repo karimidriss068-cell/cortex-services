@@ -8,7 +8,19 @@
 // react-three-fiber's useFrame (which runs outside React's render cycle)
 // and must never trigger a React re-render of the 2D page.
 
-export type ChapterKey = "hero" | "orchestrator" | "email" | "call" | "moneyFlow" | "stats";
+// "business" is a 0/1 in-view flag, not a scrub: BusinessCards isn't pinned.
+// "businessScroll" is the progress of that same in-view trigger (section top
+// at 90% of the viewport → section bottom at 10%), which is how the 3D layer
+// knows where the scrolling cards are on screen without a scroll listener.
+export type ChapterKey =
+  | "hero"
+  | "orchestrator"
+  | "email"
+  | "call"
+  | "moneyFlow"
+  | "stats"
+  | "business"
+  | "businessScroll";
 
 const progress: Record<ChapterKey, number> = {
   hero: 0,
@@ -17,21 +29,41 @@ const progress: Record<ChapterKey, number> = {
   call: 0,
   moneyFlow: 0,
   stats: 0,
+  business: 0,
+  businessScroll: 0,
 };
 
 const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
 
 export function setChapterProgress(key: ChapterKey, value: number) {
   if (progress[key] === value) return;
   progress[key] = value;
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 export function getProgress(key: ChapterKey) {
   return progress[key];
 }
 
-/** Called once from inside the Canvas to invalidate a demand-frameloop render whenever any chapter's progress changes. */
+// Per-card pointer offset for the Built for Business props: -1..1 from the
+// card's centre on each axis (y down), 0,0 = resting. Same plain-module
+// pattern as progress; a change invalidates the demand-frameloop canvas.
+const cardPointers = [0, 1, 2].map(() => ({ x: 0, y: 0 }));
+
+export function setCardPointer(index: number, x: number, y: number) {
+  const p = cardPointers[index];
+  if (!p || (p.x === x && p.y === y)) return;
+  p.x = x;
+  p.y = y;
+  notify();
+}
+
+export function getCardPointer(index: number): Readonly<{ x: number; y: number }> {
+  return cardPointers[index] ?? { x: 0, y: 0 };
+}
+
+/** Called once from inside the Canvas to invalidate a demand-frameloop render whenever any chapter's progress (or a card pointer) changes. */
 export function subscribeProgress(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
