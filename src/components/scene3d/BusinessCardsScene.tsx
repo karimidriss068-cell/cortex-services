@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { getCardPointer, getProgress } from "@/lib/scene3d/store";
+import { docOffset, sectionTopOnScreen } from "@/lib/scene3d/layout";
 import type { SceneTier } from "@/lib/scene3d/capabilities";
 
 // BusinessCards.tsx's own reveal: cards fade + rise 32px over 0.7s
@@ -39,16 +40,6 @@ const NARROW_BELOW_PX = 768; // md: — the cards stack below it
 // fade-in). Measured on mount and resize, never per frame; combined each
 // frame with the in-view trigger's progress to place the props on screen.
 type CardLayout = { cards: { left: number; right: number; top: number }[]; sectionHeight: number } | null;
-
-function docOffset(el: HTMLElement) {
-  let top = 0;
-  let left = 0;
-  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) {
-    top += node.offsetTop;
-    left += node.offsetLeft;
-  }
-  return { top, left };
-}
 
 function measureCards(): CardLayout {
   const section = document.getElementById("built-for-business");
@@ -235,10 +226,13 @@ export default function BusinessCardsScene({ tier }: { tier: SceneTier }) {
     const { width: px, height: py } = state.size;
     const upp = vh / py; // world units per CSS pixel at z = 0
 
-    // Section top on screen, from the in-view trigger's progress: it runs
-    // from top-at-90% to bottom-at-10% linearly with scroll.
-    const p = getProgress("businessScroll");
-    const sectionTop = TRIGGER_START * py - p * (layout.sectionHeight + (TRIGGER_START - TRIGGER_END) * py);
+    // Section top on screen, from the in-view trigger's progress.
+    const sectionTop = sectionTopOnScreen(
+      getProgress("businessScroll"),
+      layout.sectionHeight,
+      TRIGGER_START * py,
+      TRIGGER_END * py,
+    );
 
     const now = state.clock.elapsedTime;
     if (revealStartRef.current === null && sectionTop <= REVEAL_AT * py) revealStartRef.current = now;

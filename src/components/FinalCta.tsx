@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress } from "@/lib/scene3d/store";
 import { BOOKING_URL } from "@/lib/constants";
 
 export default function FinalCta() {
@@ -21,6 +22,22 @@ export default function FinalCta() {
         scrollTrigger: { trigger: section, start: "top 75%" },
       }
     );
+
+    // For the 3D K (scene3d/FinalCtaScene.tsx): an in-view flag plus this
+    // trigger's progress, so the fixed canvas can place the K over the
+    // scrolling section (same pattern as BusinessCards.tsx). Starts 100px
+    // below the viewport because the K sits above the card and pokes ~50px
+    // above the section's top — so it's never cut off while still on screen.
+    ScrollTrigger.create({
+      trigger: section,
+      start: "top bottom+=100",
+      end: "bottom 10%",
+      onEnter: () => setChapterProgress("finalCta", 1),
+      onEnterBack: () => setChapterProgress("finalCta", 1),
+      onLeave: () => setChapterProgress("finalCta", 0),
+      onLeaveBack: () => setChapterProgress("finalCta", 0),
+      onUpdate: (self) => setChapterProgress("finalCtaScroll", self.progress),
+    });
   });
 
   return (
@@ -29,6 +46,7 @@ export default function FinalCta() {
 
       <div
         data-cta-card
+        data-final-cta-card
         className="relative mx-auto max-w-3xl rounded-3xl border border-border bg-gradient-to-br from-surface to-background px-8 py-16 text-center"
       >
         <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">

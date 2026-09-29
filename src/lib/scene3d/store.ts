@@ -12,6 +12,7 @@
 // "businessScroll" is the progress of that same in-view trigger (section top
 // at 90% of the viewport → section bottom at 10%), which is how the 3D layer
 // knows where the scrolling cards are on screen without a scroll listener.
+// "finalCta" / "finalCtaScroll" are the same pair for FinalCta.tsx.
 export type ChapterKey =
   | "hero"
   | "orchestrator"
@@ -20,7 +21,9 @@ export type ChapterKey =
   | "moneyFlow"
   | "stats"
   | "business"
-  | "businessScroll";
+  | "businessScroll"
+  | "finalCta"
+  | "finalCtaScroll";
 
 const progress: Record<ChapterKey, number> = {
   hero: 0,
@@ -31,6 +34,8 @@ const progress: Record<ChapterKey, number> = {
   stats: 0,
   business: 0,
   businessScroll: 0,
+  finalCta: 0,
+  finalCtaScroll: 0,
 };
 
 const listeners = new Set<() => void>();
