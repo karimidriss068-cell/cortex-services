@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { useScrollScene } from "@/lib/useScrollScene";
+import { setChapterProgress } from "@/lib/scene3d/store";
 import ChapterHeading from "./ChapterHeading";
 import SampleBadge from "./SampleBadge";
 
@@ -64,6 +65,7 @@ export default function CallsSmsChapter() {
           syncTalk();
         },
         onUpdate: (self) => {
+          setChapterProgress("call", self.progress);
           const live = self.progress > 0.18 && self.progress < 0.55;
           if (live !== callLive) {
             callLive = live;
