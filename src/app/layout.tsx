@@ -21,7 +21,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Kortex Recover | AI Invoice Recovery for Contractors & Medical Practices",
   description:
-    "Kortex Recover uses AI to follow up on overdue invoices automatically, helping contractors and medical practices get paid faster without the awkward calls.",
+    "Kortex Recover uses AI to follow up on overdue invoices automatically, helping contractors and medical practices recover what they're owed without the awkward calls.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

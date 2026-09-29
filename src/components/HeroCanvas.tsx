@@ -71,16 +71,43 @@ export default function HeroCanvas() {
       return () => window.removeEventListener("resize", resize);
     }
 
-    let frame: number;
+    // Once the real video is actually playing it fully covers this canvas
+    // (it sits above it, -z-20 vs -z-30) — keep painting until then, but
+    // stop the rAF loop entirely rather than animating invisibly forever.
+    const video = canvas.closest("section")?.querySelector("video") ?? null;
+
+    let frame: number | null = null;
     function loop() {
       paint(true);
       frame = requestAnimationFrame(loop);
     }
-    loop();
+    function stop() {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
+    }
+    function start() {
+      if (frame === null) loop();
+    }
+
+    start();
+    video?.addEventListener("playing", stop);
+    video?.addEventListener("pause", start);
+    video?.addEventListener("emptied", start);
+    video?.addEventListener("ended", start);
+    video?.addEventListener("stalled", start);
+    video?.addEventListener("error", start);
 
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       window.removeEventListener("resize", resize);
+      video?.removeEventListener("playing", stop);
+      video?.removeEventListener("pause", start);
+      video?.removeEventListener("emptied", start);
+      video?.removeEventListener("ended", start);
+      video?.removeEventListener("stalled", start);
+      video?.removeEventListener("error", start);
     };
   }, []);
 

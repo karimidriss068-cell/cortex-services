@@ -1,0 +1,10 @@
+{
+  "model": "bytedance/seedance-2.5/text-to-video",
+  "input": {
+    "prompt": "Slow-motion drifting volumetric light shafts through a dense dark violet haze, fine champagne-gold dust particles floating and glinting in the beams, faint reflections on a distant dark glossy surface, shallow depth of field, soft defocused gold bokeh specks at the edges, center of the frame dark and quiet. Very slow lateral camera drift. Deep purple and champagne-gold color grade, cinematic, calm. No people, no text, no logos, no watermarks.",
+    "duration": 5,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false
+  }
+}

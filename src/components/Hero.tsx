@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import HeroCanvas from "./HeroCanvas";
 import { BOOKING_URL, HERO_VIDEO_LOOP } from "@/lib/constants";
+import { setChapterProgress } from "@/lib/scene3d/store";
 
 const HEADLINE = "Stop chasing the money you already earned.".split(" ");
 const GOLD_FROM_INDEX = 4;
@@ -66,6 +67,14 @@ export default function Hero() {
       )
       .fromTo(trustRef.current, { opacity: 0 }, { opacity: 1, duration: 0.5 }, "-=0.2");
 
+    // `filter: blur()` forces a repaint (not just a compositor-only
+    // transform), so it's quantized to ~20 steps across the scroll range
+    // instead of writing it on every scroll tick. opacity/scale stay
+    // smooth every frame since those are cheap, compositor-only writes.
+    let lastBlurStep = -1;
+    const BLUR_STEPS = 20;
+    const MAX_BLUR_PX = 12;
+
     const dissolve = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top top",
@@ -73,11 +82,16 @@ export default function Hero() {
       scrub: true,
       onUpdate: (self) => {
         const p = self.progress;
-        gsap.set(headline, {
-          opacity: 1 - p,
-          filter: `blur(${p * 16}px)`,
-          scale: 1 + p * 0.12,
-        });
+        setChapterProgress("hero", p);
+        gsap.set(headline, { opacity: 1 - p, scale: 1 + p * 0.12 });
+
+        const blurStep = Math.round(p * BLUR_STEPS);
+        if (blurStep !== lastBlurStep) {
+          lastBlurStep = blurStep;
+          headline.style.filter =
+            blurStep === 0 ? "" : `blur(${(blurStep / BLUR_STEPS) * MAX_BLUR_PX}px)`;
+        }
+
         if (contentRef.current) {
           gsap.set(contentRef.current, { opacity: Math.max(0, 1 - p * 1.15) });
         }
@@ -151,7 +165,7 @@ export default function Hero() {
         <p ref={subRef} className="mx-auto mt-6 max-w-2xl text-lg text-muted">
           Kortex Recover uses AI to follow up, negotiate, and collect on
           overdue invoices automatically — so contractors and medical
-          practices get paid faster, without the awkward calls.
+          practices can recover what they&apos;re owed, without the awkward calls.
         </p>
 
         <div

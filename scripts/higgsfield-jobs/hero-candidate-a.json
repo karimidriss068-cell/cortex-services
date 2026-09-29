@@ -1,0 +1,10 @@
+{
+  "model": "bytedance/seedance-2.5/text-to-video",
+  "input": {
+    "prompt": "Slow-motion cinematography: a fan of crisp US dollar bills scattering and tumbling across a dark polished surface, bills caught in dramatic purple and champagne-gold rim lighting, volumetric haze, shallow depth of field with soft bokeh. Bills angled and slightly out of focus so no serial number or portrait reads clearly \u2014 no close-up on a single bill's face. Deep violet shadows, warm gold highlights, luxurious and moody. Locked-off camera with a very slow push-in. No people, no text overlays, no logos, no watermarks. Dark overall, high contrast.",
+    "duration": 5,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false
+  }
+}

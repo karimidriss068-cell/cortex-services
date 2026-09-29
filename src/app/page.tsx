@@ -1,26 +1,37 @@
 import Loader from "@/components/Loader";
 import Navbar from "@/components/Navbar";
+import Scene3D from "@/components/scene3d/Scene3D";
 import Hero from "@/components/Hero";
-import MoneyWall from "@/components/MoneyWall";
+import AgentOrchestra from "@/components/home/AgentOrchestra";
+import EmailChapter from "@/components/home/EmailChapter";
+import CallsSmsChapter from "@/components/home/CallsSmsChapter";
+import MoneyFlowChapter from "@/components/home/MoneyFlowChapter";
 import PinnedStats from "@/components/PinnedStats";
-import HowItWorks from "@/components/HowItWorks";
-import IndustryShowcase from "@/components/IndustryShowcase";
+import BusinessCards from "@/components/home/BusinessCards";
 import FinalCta from "@/components/FinalCta";
 import Footer from "@/components/Footer";
-import SampleToasts from "@/components/SampleToasts";
 
+// A short scroll story (docs/REDESIGN_BRIEF.md): hero, then pinned,
+// scrubbed chapters — agents, emails, calls/SMS, money flowing in, stats —
+// then the 3 business cards and the call to book. Order matters: pinned
+// sections must mount top-to-bottom so ScrollTrigger measures them in order.
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
+      {/* This page's own 3D layer: only the homepage scenes. Mounted first
+          in DOM so later, opaquely-backed sections paint over it; visible
+          only through sections that don't cover it. */}
+      <Scene3D variant="home" />
       <Loader />
-      <SampleToasts />
       <Navbar />
       <main className="flex-1">
         <Hero />
-        <MoneyWall />
+        <AgentOrchestra />
+        <EmailChapter />
+        <CallsSmsChapter />
+        <MoneyFlowChapter />
         <PinnedStats />
-        <HowItWorks />
-        <IndustryShowcase />
+        <BusinessCards />
         <FinalCta />
       </main>
       <Footer />

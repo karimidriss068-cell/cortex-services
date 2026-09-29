@@ -1,0 +1,10 @@
+{
+  "model": "bytedance/seedance-2.5/text-to-video",
+  "input": {
+    "prompt": "Extreme slow-motion, cinematic: a thick stack of US dollar bills exploding apart and tumbling through the air in heavy motion blur, bills whipping and spinning so fast that no single bill is ever readable \u2014 no visible denomination, no visible portrait, no readable text anywhere in the frame. Very shallow depth of field, only a narrow sliver in soft focus, everything else a wash of motion-blurred green-tinted paper. Dramatic purple and champagne-gold rim lighting slicing through dense volumetric haze. Deep violet shadows, warm gold highlights, luxurious and moody, high contrast, dark overall. Locked-off camera with a very slow push-in. No people, no text overlays, no logos, no watermarks.",
+    "duration": 5,
+    "resolution": "720p",
+    "aspect_ratio": "16:9",
+    "generate_audio": false
+  }
+}
